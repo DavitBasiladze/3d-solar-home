@@ -9,15 +9,15 @@
 ## Highlights
 
 - Four selectable power channels with separate colors and correctly anchored cable routes.
-- Electrical-field light waves follow the measured watts: greater power increases the wave speed, width, and brightness. The card draws long flowing bands rather than moving dots.
+- Fixed, solid cable highlights respond to measured watts with steady brightness and width. No lines or dots move.
 - Grid direction and battery charge/discharge direction follow signed sensors, with polarity choices for different integrations.
 - Optional split import/export and split battery charge/discharge sensors.
 - Power sensors in kW are converted to W automatically.
 - Weather can be shown as a small condition and temperature label.
 - Tapping a reading opens that sensor's Home Assistant details and history.
 - Responsive Home Assistant layout: gauges on desktop, a compact scene and two-by-two readings on narrow screens.
-- Configurable deadband suppresses near-zero sensor noise. Reduced-motion preference is respected.
-- Scale settings only affect the visual gauges and animation response; they never limit inverter output.
+- Configurable deadband suppresses near-zero sensor noise. Cable highlights remain steady with no moving effects.
+- Scale settings only affect the visual gauges and steady cable highlights; they never limit inverter output.
 
 <!-- ha-marketplace:exclude-start -->
 ## Install
@@ -69,7 +69,7 @@ grid_max_w: 10000
 
 `grid` can be one signed sensor or an import sensor. Set `grid_polarity` for a signed sensor. If import and export have separate sensors, select the export sensor too. Battery power can be signed, or use separate `battery_charge` and `battery_discharge` sensors. The default signed battery convention is positive while charging; change it in the editor if your integration reports the opposite sign.
 
-The default noise threshold is 8 W. At or below this level, the battery status reads **Idle** and no flow animation runs, even if an enum sensor briefly reports charging/discharging. The enum sensor can still be selected in the editor and checked in Home Assistant.
+The default noise threshold is 8 W. At or below this level, the battery status reads **Idle** and its cable highlight stays off, even if an enum sensor briefly reports charging/discharging. The enum sensor can still be selected in the editor and checked in Home Assistant.
 
 ## Phone and home-screen widgets
 
@@ -98,11 +98,11 @@ For an iPhone/iPad or Android **home-screen widget**, add Home Assistant Compani
 - [Set up iOS Home Assistant widgets](https://companion.home-assistant.io/docs/integrations/ios-widgets/)
 - [Set up Android Home Assistant widgets](https://companion.home-assistant.io/docs/integrations/android-widgets/)
 
-The companion app controls operating-system widget refresh. Android can use notification-based updates where enabled; iOS decides refresh timing. Open the Home Assistant app to see the card's live flow animation.
+The companion app controls operating-system widget refresh. Android can use notification-based updates where enabled; iOS decides refresh timing. Open the Home Assistant app to see live sensor readings and fixed power highlights.
 
 ## Flow rendering
 
-The visual approach follows the configurable sensor mapping and measured power flow used by [Fronius Flow Card](https://github.com/tsrz/fronius-flow-card). 3D Solar Home uses its own house scene and long luminous wave bands instead of dotted markers. Each branch maps the absolute measured watts to animation speed, stroke width, and glow. Signed grid and battery sensors also select direction. This is a display of reported power, not a physical simulation of electron velocity.
+The visual approach follows the configurable sensor mapping and measured power flow used by [Fronius Flow Card](https://github.com/tsrz/fronius-flow-card). 3D Solar Home uses its own house scene and fixed, solid cable routes. Measured power sets a steady highlight's brightness and width; signed grid and battery sensors determine the status text and direction labels. The card does not animate the cables or simulate electron velocity.
 
 ## Development
 
