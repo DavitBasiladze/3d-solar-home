@@ -169,6 +169,7 @@ test("power readings drive smooth, visible electric-field waves in the correct d
   assert.equal(pathFor(card, "home").dataset.reverse, "false");
   assert.equal(pathFor(card, "grid").dataset.reverse, "false", "import flows from the grid toward the house");
   assert.equal(pathFor(card, "battery").dataset.reverse, "true", "discharge flows from battery toward the house");
+  assert.ok(card._flowStates.get("home").speed > 140, "a typical 358 W household load should show a clearly moving field, not a near-static ripple");
   assert.ok(card._flowStates.get("grid").speed > card._flowStates.get("home").speed, "the configured grid scale should make 636 W move faster than the home flow");
   assert.ok(Number(pathLayerFor(card, "grid", "glow-a").style.getPropertyValue("--field-glow")) > Number(pathLayerFor(card, "home", "glow-a").style.getPropertyValue("--field-glow")));
   assert.match(valueFor(card, "home"), /636 W/);
@@ -182,6 +183,7 @@ test("live sensor changes update wave speed and direction, then stop cleanly at 
   card.hass = { locale: { language: "en-US" }, states: { "sensor.grid": state(100), "sensor.battery": state(-300) } };
   const gridState = card._flowStates.get("grid");
   const slowGridSpeed = gridState.speed;
+  assert.ok(slowGridSpeed > 180, "a 100 W flow at the selected scale should remain visibly animated");
   const batteryState = card._flowStates.get("battery");
   assert.equal(pathFor(card, "battery").dataset.reverse, "true");
   card._animateFlows(0);

@@ -3,7 +3,7 @@
  * The card is frontend-only and does not change or depend on Epever Solar.
  */
 
-const SOLAR_HOME_VERSION = "0.2.4";
+const SOLAR_HOME_VERSION = "0.2.5";
 const SOLAR_HOME_DEFAULTS = {
   entities: {},
   grid_polarity: "positive_import",
@@ -283,7 +283,10 @@ class ThreeDSolarHomeCard extends HTMLElement {
     };
     state.paths = paths;
     state.level = level;
-    state.speed = 20 + response * 92;
+    // A visible wave crest should cross the route in about 0.5–1.5 seconds
+    // under typical loads. The square-root curve keeps low power visible while
+    // still making heavier flow move distinctly faster.
+    state.speed = 90 + response * 280;
     state.response = response;
     state.direction = reverse ? -1 : 1;
     state.reducedMotion = reducedMotion;
@@ -317,12 +320,12 @@ class ThreeDSolarHomeCard extends HTMLElement {
       if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) return;
       samples.push({ distance, x: point.x, y: point.y });
     }
-    // A broad, restrained traveling field keeps the cable route legible; the
-    // previous short wavelength made the whole cable look like a moving worm.
-    const wavelength = 240;
+    // Broad carrier waves with a traveling envelope read as current moving
+    // through a stable cable, instead of bending the entire route like a worm.
+    const wavelength = 180;
     const strandOffsets = { a: 0, b: Math.PI };
     for (const strand of ["a", "b"]) {
-      const amplitude = (2.8 + state.response * 2.4) * (strand === "b" ? .72 : 1);
+      const amplitude = (3.8 + state.response * 3.2) * (strand === "b" ? .72 : 1);
       const phase = state.offset * Math.PI * 2 / wavelength - strandOffsets[strand];
       const coordinates = samples.map((point, index) => {
         const previous = samples[Math.max(0, index - 1)];
@@ -333,7 +336,9 @@ class ThreeDSolarHomeCard extends HTMLElement {
         const normalX = -tangentY / magnitude;
         const normalY = tangentX / magnitude;
         const envelope = Math.max(0, Math.min(1, point.distance / 14, (length - point.distance) / 14));
-        const displacement = amplitude * Math.sin(point.distance * Math.PI * 2 / wavelength - phase) * envelope;
+        const carrier = Math.sin(point.distance * Math.PI * 2 / wavelength - phase);
+        const travelingEnvelope = .68 + .32 * Math.cos(point.distance * Math.PI / wavelength - phase * .5);
+        const displacement = amplitude * carrier * travelingEnvelope * envelope;
         return `${(point.x + normalX * displacement).toFixed(1)},${(point.y + normalY * displacement).toFixed(1)}`;
       });
       const d = `M${coordinates.join(" L")}`;
