@@ -197,6 +197,27 @@ test("the four energy readouts use segmented circular gauges that follow live se
   assert.match(card.shadowRoot.html, /class="metric battery-metric"/);
 });
 
+test("the house and all four gauges are centered in a symmetric card layout", () => {
+  const { Card } = loadCard();
+  const card = new Card();
+  card.setConfig({ type: "custom:three-d-solar-home" });
+  const styles = card.shadowRoot.html;
+  const position = (name) => {
+    const match = styles.match(new RegExp(`\\.${name} \\{[^}]*left:(\\d+)%[^}]*top:(\\d+)%`));
+    assert.ok(match, `${name} should define explicit placement`);
+    return { left: Number(match[1]), top: Number(match[2]) };
+  };
+  const solar = position("solar-metric");
+  const home = position("home-metric");
+  const grid = position("grid-metric");
+  const battery = position("battery-metric");
+  assert.equal(solar.left + home.left, 100, "top gauges are mirrored around the centerline");
+  assert.equal(grid.left + battery.left, 100, "bottom gauges are mirrored around the centerline");
+  assert.equal(solar.top, home.top, "top gauge centers share a row");
+  assert.equal(grid.top, battery.top, "bottom gauge centers share a row");
+  assert.match(styles, /\.house-art \{[^}]*left:17%; top:17%; width:66%; height:66%;/);
+});
+
 test("live sensor changes update wave speed and direction, then stop cleanly at zero", () => {
   const { Card } = loadCard();
   const card = new Card();

@@ -3,7 +3,7 @@
  * The card is frontend-only and does not change or depend on Epever Solar.
  */
 
-const SOLAR_HOME_VERSION = "0.2.6";
+const SOLAR_HOME_VERSION = "0.2.7";
 const SOLAR_HOME_DEFAULTS = {
   entities: {},
   grid_polarity: "positive_import",
@@ -82,10 +82,10 @@ class ThreeDSolarHomeCard extends HTMLElement {
     this._flowFrame = null;
     this._flowLastTime = null;
     const routes = {
-      solar: "M326 282 H405 Q437 282 451 306 L477 355 Q486 373 500 379 L513 424 V500",
-      grid: "M326 662 H414 Q445 662 445 632 V590 Q445 560 478 560",
-      home: "M707 523 H768 Q792 523 792 499 V337 Q792 310 820 310 H1034",
-      battery: "M691 622 V660 Q691 681 716 681 H1034",
+      solar: "M378 174 C431 174 457 207 475 247 C493 286 519 303 520 340 C521 389 511 430 516 480",
+      grid: "M378 656 C429 656 454 668 458 631 C461 596 435 573 455 547 C471 526 486 503 500 480",
+      home: "M850 460 C898 447 927 419 946 380 C967 339 964 305 993 274 C1008 258 1024 245 1040 231",
+      battery: "M672 550 C706 568 728 592 770 592 H958 C993 592 1018 596 1040 605",
     };
     const fieldPaths = Object.entries(routes).map(([id, route]) => `
       <path class="wire-bed" data-anchor="${id}" d="${route}" />
@@ -133,16 +133,16 @@ class ThreeDSolarHomeCard extends HTMLElement {
         :host { display:block; color:#f0f6ff; font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
         ha-card { overflow:hidden; padding:0; border:0; box-shadow:none; background:transparent; }
         .scene { position:relative; width:100%; max-width:1040px; margin-inline:auto; aspect-ratio:3/2; overflow:hidden; border:1px solid rgba(111,151,190,.22); border-radius:24px; background:radial-gradient(ellipse at 50% 60%,#172a3d 0,#0c1929 55%,#07111f 100%); isolation:isolate; }
-        .house-art { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; mix-blend-mode:screen; opacity:.98; pointer-events:none; }
+        .house-art { position:absolute; left:17%; top:17%; width:66%; height:66%; object-fit:contain; mix-blend-mode:screen; opacity:.98; pointer-events:none; }
         .wiring { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
-        .wire-bed { fill:none; stroke:#b7d2eb; stroke-opacity:.2; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+        .wire-bed { fill:none; stroke:#b7d2eb; stroke-opacity:.18; stroke-width:1.25; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
         .field-line { fill:none; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; opacity:0; pointer-events:none; }
         .field-line.solar { stroke:url(#wire-solar); }
         .field-line.grid { stroke:url(#wire-grid); }
         .field-line.battery { stroke:url(#wire-battery); }
         .field-line.home { stroke:url(#wire-home); }
-        .field-glow { stroke-width:6.5px; filter:blur(2.2px); opacity:var(--field-glow,0); }
-        .field-strand { stroke-width:1.8px; filter:drop-shadow(0 0 3px currentColor); opacity:var(--field-strand,0); }
+        .field-glow { stroke-width:4px; filter:blur(1.35px); opacity:var(--field-glow,0); }
+        .field-strand { stroke-width:1.4px; filter:drop-shadow(0 0 2.2px currentColor); opacity:var(--field-strand,0); }
         .field-line[data-active="true"] { opacity:var(--field-strand,0); }
         .field-line.field-glow[data-active="true"] { opacity:var(--field-glow,0); }
         
@@ -152,23 +152,23 @@ class ThreeDSolarHomeCard extends HTMLElement {
         .weather[hidden] { display:none; }
         .weather-icon { color:#d6e8fa; font-size:1.15em; }
         .weather-condition { color:#a9bbcf; font-size:.72em; font-weight:500; }
-        .metric { --metric:#ffd166; position:absolute; z-index:4; display:flex; align-items:center; gap:clamp(7px,1.25vw,14px); width:clamp(205px,29%,322px); min-height:0; padding:0; border:0; border-radius:16px; color:inherit; background:transparent; box-shadow:none; cursor:pointer; text-align:left; transform:translate(-50%,-50%); transition:transform .2s ease,filter .2s ease; }
+        .metric { --metric:#ffd166; position:absolute; z-index:4; display:flex; align-items:center; gap:clamp(7px,1.1vw,12px); width:clamp(220px,27%,290px); min-height:0; padding:0; border:0; border-radius:16px; color:inherit; background:transparent; box-shadow:none; cursor:pointer; text-align:left; transform:translate(-50%,-50%); transition:transform .2s ease,filter .2s ease; }
         .metric:hover { filter:brightness(1.15); transform:translate(-50%,-52%); }
         .metric:focus-visible { outline:2px solid #d5e7ff; outline-offset:3px; }
-        .solar-metric { --metric:#ffb12e; left:17%; top:36%; }
-        .home-metric { --metric:#43d4ef; left:83%; top:36%; flex-direction:row-reverse; text-align:right; }
-        .grid-metric { --metric:#3aaeff; left:17%; top:84%; }
-        .battery-metric { --metric:#56e765; left:83%; top:84%; flex-direction:row-reverse; text-align:right; }
-        .gauge-badge { position:relative; display:grid; flex:0 0 38%; max-width:124px; aspect-ratio:1; place-items:center; filter:drop-shadow(0 2px 8px color-mix(in srgb,var(--metric) 22%,transparent)); }
+        .solar-metric { --metric:#ffb12e; left:18%; top:22%; }
+        .home-metric { --metric:#43d4ef; left:82%; top:22%; flex-direction:row-reverse; text-align:right; }
+        .grid-metric { --metric:#3aaeff; left:18%; top:82%; }
+        .battery-metric { --metric:#56e765; left:82%; top:82%; flex-direction:row-reverse; text-align:right; }
+        .gauge-badge { position:relative; display:grid; flex:0 0 36%; max-width:108px; aspect-ratio:1; place-items:center; filter:drop-shadow(0 2px 7px color-mix(in srgb,var(--metric) 18%,transparent)); }
         .gauge-ring { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
         .gauge-track { fill:none; stroke:rgba(159,190,220,.24); stroke-width:1.2; }
         .gauge-segment { fill:rgba(145,177,206,.23); transition:fill .24s ease,filter .24s ease,opacity .24s ease; }
         .gauge-segment[data-lit="true"] { fill:var(--metric); filter:drop-shadow(0 0 2px var(--metric)); }
         .gauge-inner { fill:rgba(7,18,32,.76); stroke:color-mix(in srgb,var(--metric) 40%,#21364b); stroke-width:1.1; }
-        .gauge-icon { width:39%; height:39%; color:var(--metric); filter:drop-shadow(0 0 7px color-mix(in srgb,var(--metric) 40%,transparent)); }
+        .gauge-icon { width:39%; height:39%; color:var(--metric); filter:drop-shadow(0 0 5px color-mix(in srgb,var(--metric) 35%,transparent)); }
         .metric-center { position:relative; display:flex; flex:1 1 auto; min-width:0; min-height:70px; flex-direction:column; justify-content:center; align-items:flex-start; gap:4px; }
         .home-metric .metric-center, .battery-metric .metric-center { align-items:flex-end; }
-        .metric-value { max-width:100%; color:#f4f8ff; font-size:clamp(20px,2.55vw,32px); font-variant-numeric:tabular-nums; font-weight:760; line-height:1.02; letter-spacing:-.04em; white-space:nowrap; text-shadow:0 2px 12px rgba(0,0,0,.24); }
+        .metric-value { max-width:100%; color:#f4f8ff; font-size:clamp(18px,2.15vw,27px); font-variant-numeric:tabular-nums; font-weight:760; line-height:1.02; letter-spacing:-.04em; white-space:nowrap; text-shadow:0 2px 12px rgba(0,0,0,.24); }
         .metric-label { color:#c4d1e1; font-size:clamp(11px,1.15vw,15px); font-weight:650; letter-spacing:.12em; text-transform:uppercase; }
         .metric-sub { max-width:100%; color:var(--metric); font-size:clamp(10px,1vw,13px); font-weight:620; line-height:1.24; white-space:normal; overflow-wrap:anywhere; text-align:inherit; }
         .mobile-metrics { display:none; }
