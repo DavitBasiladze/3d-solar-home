@@ -1,0 +1,16 @@
+type: custom:three-d-solar-home
+entities:
+  solar: sensor.solar_pv_power
+  home: sensor.house_load_power
+  grid: sensor.grid_power
+  battery_power: sensor.battery_power
+  soc: sensor.battery_state_of_charge
+  voltage: sensor.battery_voltage
+  battery_flow: sensor.battery_flow
+  weather: weather.home
+grid_polarity: positive_import
+battery_polarity: positive_charging
+deadband_w: 8
+solar_max_w: 7000
+home_max_w: 7000
+grid_max_w: 10000
