@@ -9,7 +9,7 @@
 ## Highlights
 
 - Four selectable power channels with separate colors and carefully routed cables.
-- Two thin, continuous electric-field strands ripple along each cable; measured watts set their speed and brightness, with no dots or segmented bars.
+- Smooth, fixed cable routes carry two clear traveling light packets. Measured watts set their speed and brightness, with no dots or wavy cable distortion.
 - Grid direction and battery charge/discharge direction follow signed sensors, with polarity choices for different integrations.
 - Optional split import/export and split battery charge/discharge sensors.
 - Power sensors in kW are converted to W automatically.
@@ -102,7 +102,7 @@ The companion app controls operating-system widget refresh. Android can use noti
 
 ## Flow rendering
 
-The visual approach follows the configurable sensor mapping and measured power flow used by [Fronius Flow Card](https://github.com/tsrz/fronius-flow-card). 3D Solar Home uses its own house scene and fixed cable paths. An active path shows two thin, softly glowing sine-wave strands that stay attached to the cable route. Measured watts relative to each channel's visual scale set the traveling waves' speed, amplitude, and brightness. Grid import/export and battery charge/discharge reverse the wave direction. These effects illustrate sensor readings and do not control inverter behavior. Reduced-motion settings show a stationary, subdued field.
+The visual approach follows the configurable sensor mapping and measured power flow used by [Fronius Flow Card](https://github.com/tsrz/fronius-flow-card). 3D Solar Home uses its own house scene and smooth, fixed cable paths. On an active route, a pair of luminous packets travels along the cable without bending or changing its shape. Measured watts relative to each channel's visual scale set their speed and brightness. Grid import/export and battery charge/discharge reverse the flow direction. These effects illustrate sensor readings and do not control inverter behavior. Reduced-motion settings show a stationary, subdued field.
 
 ## Development
 

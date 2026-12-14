@@ -138,7 +138,7 @@ function pathFor(card, id) { return card.shadowRoot.querySelectorAll(`[data-flow
 function pathLayerFor(card, id, layer) { return card.shadowRoot.querySelectorAll(`[data-flow="${id}"][data-layer="${layer}"]`)[0]; }
 function valueFor(card, key) { return card.shadowRoot.querySelectorAll(`[data-value="${key}"]`)[0].textContent; }
 
-test("power readings drive smooth, visible electric-field waves in the correct direction", () => {
+test("power readings drive visible traveling energy pulses on fixed cables", () => {
   const config = {
     entities: { solar: "sensor.solar", home: "sensor.home", grid: "sensor.grid", battery_power: "sensor.battery", soc: "sensor.soc", voltage: "sensor.voltage" },
     solar_max_w: 5000, home_max_w: 5500, grid_max_w: 800, deadband_w: 8,
@@ -160,9 +160,10 @@ test("power readings drive smooth, visible electric-field waves in the correct d
     assert.ok(Number(path.style.getPropertyValue("--field-glow")) >= 0.12, `${id} should have a soft aura`);
     for (const layer of layers) {
       assert.equal(layer.dataset.active, "true", `${id} ${layer.dataset.layer} field strand should be active`);
-      assert.match(layer.attributes.d, /^M.* L/, "field strands should be continuous curves along the cable");
-      assert.equal(layer.style.strokeDasharray, undefined, "electrical field movement must not use segmented dashes");
-      assert.equal(layer.animations.length, 0, "field movement is drawn as travelling waves");
+      assert.match(layer.attributes.d, /^M/, "field pulses should follow the fixed cable route");
+      assert.equal(layer.attributes.d, card.shadowRoot.querySelectorAll(`[data-anchor="${id}"]`)[0].attributes.d,
+        "the visible flow must stay precisely attached to the physical route");
+      assert.equal(layer.animations.length, 0, "field motion is driven by the watt responsive frame loop");
     }
   }
   assert.equal(pathFor(card, "solar").dataset.reverse, "false");
@@ -187,14 +188,22 @@ test("the four energy readouts use segmented circular gauges that follow live se
 
   for (const key of ["solar", "home", "grid", "battery"]) {
     const segments = card.shadowRoot.querySelectorAll(`[data-gauge="${key}"]`);
-    assert.equal(segments.length, 28, `${key} should have a complete segmented ring`);
+    assert.equal(segments.length, 32, `${key} should have a complete segmented ring`);
     assert.ok(segments.filter((segment) => segment.dataset.lit === "true").length > 0, `${key} should light segments for a live value`);
   }
-  assert.equal(card.shadowRoot.querySelectorAll('[data-gauge="battery"]').filter((segment) => segment.dataset.lit === "true").length, 27, "battery ring tracks state of charge");
+  assert.equal(card.shadowRoot.querySelectorAll('[data-gauge="battery"]').filter((segment) => segment.dataset.lit === "true").length, 30, "battery ring tracks state of charge linearly");
   assert.ok(card.shadowRoot.querySelectorAll('[data-gauge="grid"]').filter((segment) => segment.dataset.lit === "true").length > 20, "grid ring responds to its configured 800 W scale");
   assert.match(card.shadowRoot.html, /class="gauge-icon"/);
   assert.match(card.shadowRoot.html, /class="metric solar-metric"/);
   assert.match(card.shadowRoot.html, /class="metric battery-metric"/);
+  assert.match(card.shadowRoot.html, /\.battery-metric \.metric-sub \{ font-size:clamp\(9px,\.78vw,11px\); white-space:nowrap; \}/);
+  const quietGrid = makeCard({ entities: { grid: "sensor.grid" }, deadband_w: 8 }, { "sensor.grid": state(5) });
+  assert.equal(quietGrid.shadowRoot.querySelectorAll('[data-sub="grid"]')[0].textContent, "Idle",
+    "sub-deadband grid readings should not claim active import");
+  assert.equal(pathFor(quietGrid, "grid").dataset.active, "false");
+  const lowSoc = makeCard({ entities: { soc: "sensor.soc" } }, { "sensor.soc": state(27, "%") });
+  assert.equal(lowSoc.shadowRoot.querySelectorAll('[data-gauge="battery"]').filter((segment) => segment.dataset.lit === "true").length, 9,
+    "battery ring should not exaggerate the actual state of charge");
 });
 
 test("the house and all four gauges are centered in a symmetric card layout", () => {
@@ -218,20 +227,24 @@ test("the house and all four gauges are centered in a symmetric card layout", ()
   assert.equal(solar.top + grid.top, 100, "top and bottom gauge rows are vertically mirrored");
   assert.equal(home.top + battery.top, 100, "right gauge rows are vertically mirrored");
   const badgeCenterPercent = (groupCenter, groupWidth, badgeWidth) => groupCenter - groupWidth / 2 + badgeWidth / 2;
-  const leftBadgeCenter = badgeCenterPercent(solar.left, 27, 27 * .36);
-  const rightBadgeCenter = home.left + 27 / 2 - (27 * .36) / 2;
+  const leftBadgeCenter = badgeCenterPercent(solar.left, 32, 32 * .30);
+  const rightBadgeCenter = home.left + 32 / 2 - (32 * .30) / 2;
   assert.ok(leftBadgeCenter > 13 && leftBadgeCenter < 22, "left gauge stays comfortably inside the scene");
   assert.equal(Math.round(leftBadgeCenter + rightBadgeCenter), 100, "gauge centers are mirrored, not just their metric groups");
-  assert.match(styles, /\.house-art \{[^}]*left:19%; top:21%; width:62%; height:60%;/);
-  assert.match(styles, /\.solar-metric \{[^}]*left:27%; top:22%;/);
-  assert.match(styles, /\.home-metric \{[^}]*left:73%; top:22%;/);
-  assert.match(styles, /\.grid-metric \{[^}]*left:27%; top:78%;/);
-  assert.match(styles, /\.battery-metric \{[^}]*left:73%; top:78%;/);
+  assert.match(styles, /\.scene \{[^}]*max-width:920px;[^}]*aspect-ratio:16\/10;/);
+  assert.match(styles, /\.house-art \{[^}]*left:11%; top:14%; width:78%; height:68%;/);
+  assert.match(styles, /\.solar-metric \{[^}]*left:25%; top:18%;/);
+  assert.match(styles, /\.home-metric \{[^}]*left:75%; top:18%;/);
+  assert.match(styles, /\.grid-metric \{[^}]*left:25%; top:82%;/);
+  assert.match(styles, /\.battery-metric \{[^}]*left:75%; top:82%;/);
+  assert.match(styles, /\.field-glow \{ stroke-dasharray:270 730; \}/);
+  assert.match(styles, /\.field-strand \{ stroke-dasharray:112 888; \}/);
   const anchorPath = (key) => card.shadowRoot.querySelectorAll(`[data-anchor="${key}"]`)[0].attributes.d;
-  assert.match(anchorPath("solar"), /^M262 220/);
-  assert.match(anchorPath("grid"), /^M262 614/);
-  assert.match(anchorPath("home"), /^M850 450/);
-  assert.match(anchorPath("battery"), /^M760 592/);
+  assert.match(anchorPath("solar"), /^M490 264/);
+  assert.match(anchorPath("grid"), /^M318 612/);
+  assert.match(anchorPath("home"), /^M556 478/);
+  assert.match(anchorPath("battery"), /^M664 502/);
+  assert.match(card.shadowRoot.html, /class="wire-bed grid" data-flow="grid" data-anchor="grid"/);
 });
 
 test("live sensor changes update wave speed and direction, then stop cleanly at zero", () => {
@@ -246,8 +259,13 @@ test("live sensor changes update wave speed and direction, then stop cleanly at 
   assert.equal(pathFor(card, "battery").dataset.reverse, "true");
   card._animateFlows(0);
   const firstFrame = pathFor(card, "grid").attributes.d;
+  const firstDashOffset = pathFor(card, "grid").style.getPropertyValue("--field-offset");
   card._animateFlows(100);
-  assert.notEqual(pathFor(card, "grid").attributes.d, firstFrame, "the electrical wave should travel over time");
+  assert.equal(pathFor(card, "grid").attributes.d, firstFrame, "the cable path should keep a stable shape");
+  assert.notEqual(pathFor(card, "grid").style.getPropertyValue("--field-offset"), firstDashOffset,
+    "the electric-field highlight should travel along the cable over time");
+  assert.match(card.shadowRoot.html, /stroke-dasharray:112 888;/,
+    "the moving bright core should be a clear, compact packet instead of a wavy cable");
 
   card.hass = { locale: { language: "en-US" }, states: { "sensor.grid": state(800), "sensor.battery": state(500) } };
   assert.equal(card._flowStates.get("grid"), gridState, "sensor updates should preserve the current wave phase");
@@ -314,8 +332,8 @@ test("reduced-motion preference keeps a static field and creates no frame loop",
   const strand = pathLayerFor(card, "grid", "strand-a");
   assert.equal(path.dataset.active, "true");
   assert.equal(card._flowStates.size, 0);
-  assert.match(glow.attributes.d, /^M.* L/);
-  assert.match(strand.attributes.d, /^M.* L/);
+  assert.equal(glow.attributes.d, card.shadowRoot.querySelectorAll('[data-anchor="grid"]')[0].attributes.d);
+  assert.equal(strand.attributes.d, glow.attributes.d, "reduced motion should preserve a fixed, smooth cable");
   assert.equal(strand.animations.length, 0);
 });
 
