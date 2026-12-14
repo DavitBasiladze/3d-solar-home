@@ -3,7 +3,7 @@
  * The card is frontend-only and does not change or depend on Epever Solar.
  */
 
-const SOLAR_HOME_VERSION = "0.2.1";
+const SOLAR_HOME_VERSION = "0.2.2";
 const SOLAR_HOME_DEFAULTS = {
   entities: {},
   grid_polarity: "positive_import",
@@ -67,6 +67,7 @@ class ThreeDSolarHomeCard extends HTMLElement {
 
   _render() {
     const asset = this._config.image || new URL("./solar-home.png", import.meta.url).href;
+    this._flowAnimations = new WeakMap();
     const scene = (mobile = false) => `
       <div class="scene ${mobile ? "scene-mobile" : "scene-desktop"}">
         <img class="house-art" src="${asset}" alt="3D solar home with rooftop panels and battery storage" loading="eager">
@@ -81,12 +82,12 @@ class ThreeDSolarHomeCard extends HTMLElement {
           <!-- Fixed cable routes connect each energy source to the house system. -->
           <path class="wire-bed" d="M500 312 V374 Q500 401 509 421 V457" />
           <path class="wire-bed" d="M0 580 H430 Q450 580 450 560 V480 Q450 460 470 460" />
-          <path class="wire-bed" d="M550 499 H653 Q696 499 710 463 V398 H740" />
+          <path class="wire-bed" d="M553 468 Q564 468 564 450 V444 H712 Q740 444 740 416 V398" />
           <path class="wire-bed" d="M548 549 Q590 549 610 572 H640" />
 
           <path id="flow-solar" class="wire-flow solar" pathLength="100" d="M500 312 V374 Q500 401 509 421 V457" />
           <path id="flow-grid" class="wire-flow grid" pathLength="100" d="M0 580 H430 Q450 580 450 560 V480 Q450 460 470 460" />
-          <path id="flow-home" class="wire-flow home" pathLength="100" d="M550 499 H653 Q696 499 710 463 V398 H740" />
+          <path id="flow-home" class="wire-flow home" pathLength="100" d="M553 468 Q564 468 564 450 V444 H712 Q740 444 740 416 V398" />
           <path id="flow-battery" class="wire-flow battery" pathLength="100" d="M548 549 Q590 549 610 572 H640" />
 
         </svg>
@@ -118,13 +119,14 @@ class ThreeDSolarHomeCard extends HTMLElement {
         .scene { position:relative; width:100%; max-width:1040px; margin-inline:auto; aspect-ratio:3/2; overflow:hidden; border:1px solid rgba(111,151,190,.22); border-radius:24px; background:radial-gradient(ellipse at 50% 60%,#172a3d 0,#0c1929 55%,#07111f 100%); isolation:isolate; }
         .house-art { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; mix-blend-mode:screen; opacity:.98; pointer-events:none; }
         .wiring { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
-        .wire-bed { fill:none; stroke:#d9e8f9; stroke-opacity:.16; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
-        .wire-flow { fill:none; stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
-        .wire-flow.solar { stroke:url(#wire-solar); }
-        .wire-flow.grid { stroke:url(#wire-grid); }
-        .wire-flow.battery { stroke:url(#wire-battery); }
-        .wire-flow.home { stroke:url(#wire-home); }
-        .wire-flow[data-active="true"] { opacity:var(--flow-opacity,.3); }
+        .wire-bed { fill:none; stroke:#d9e8f9; stroke-opacity:.3; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; }
+        .wire-flow { fill:none; stroke-width:6; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:42 58; stroke-dashoffset:0; opacity:0; }
+        .wire-flow.solar { stroke:url(#wire-solar); filter:drop-shadow(0 0 4px rgba(255,177,46,.82)) drop-shadow(0 0 10px rgba(255,151,38,.44)); }
+        .wire-flow.grid { stroke:url(#wire-grid); filter:drop-shadow(0 0 4px rgba(58,174,255,.86)) drop-shadow(0 0 10px rgba(58,148,255,.5)); }
+        .wire-flow.battery { stroke:url(#wire-battery); filter:drop-shadow(0 0 4px rgba(86,231,101,.82)) drop-shadow(0 0 10px rgba(54,218,113,.45)); }
+        .wire-flow.home { stroke:url(#wire-home); filter:drop-shadow(0 0 4px rgba(69,222,213,.84)) drop-shadow(0 0 10px rgba(55,191,231,.48)); }
+        .wire-flow[data-active="true"] { opacity:var(--flow-opacity,.9); animation:electric-field var(--flow-duration,1800ms) linear infinite; }
+        @keyframes electric-field { to { stroke-dashoffset:-100; } }
         
         
         
@@ -168,6 +170,10 @@ class ThreeDSolarHomeCard extends HTMLElement {
           .metric { display:none; }
           .wire-bed { stroke-width:4; }
           .mobile-metrics { display:grid; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .wire-flow[data-active="true"] { animation:none; stroke-dasharray:none; opacity:var(--flow-opacity,.9); }
+          .metric { transition:none; }
         }
       </style>
       <ha-card>
@@ -232,19 +238,51 @@ class ThreeDSolarHomeCard extends HTMLElement {
     this.shadowRoot.querySelectorAll(selector).forEach((node) => { node.textContent = value; });
   }
 
-  _flow(id, watts, scale) {
+  _flow(id, watts, scale, reverse = false) {
     const path = this.shadowRoot.getElementById(`flow-${id}`);
     if (!path) return;
     const threshold = Math.max(0, Number(this._config.deadband_w) || 0);
     const magnitude = Math.abs(watts || 0);
     const active = watts !== null && magnitude > threshold;
     path.dataset.active = String(active);
+    path.dataset.reverse = String(reverse);
+    let animation = this._flowAnimations?.get(path);
     if (!active) {
       path.style.setProperty("--flow-opacity", "0");
+      animation?.cancel();
       return;
     }
     const level = Math.sqrt(Math.min(1, magnitude / Math.max(1, scale)));
-    path.style.setProperty("--flow-opacity", `${(.14 + level * .2).toFixed(2)}`);
+    const speed = .45 + level * 2.5;
+    path.style.setProperty("--flow-opacity", `${(.6 + level * .38).toFixed(2)}`);
+    path.style.setProperty("--flow-duration", `${(1800 / speed).toFixed(0)}ms`);
+
+    const reducedMotion = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+    if (reducedMotion) {
+      animation?.cancel();
+      path.style.strokeDasharray = "none";
+      path.style.animation = "none";
+      return;
+    }
+
+    path.style.strokeDasharray = "42 58";
+    if (typeof path.animate === "function") {
+      path.style.animation = "none";
+      if (!animation) {
+        animation = path.animate(
+          [{ strokeDashoffset: "0" }, { strokeDashoffset: "-100" }],
+          { duration: 1800, easing: "linear", iterations: Infinity },
+        );
+        animation.pause();
+        this._flowAnimations.set(path, animation);
+      }
+      animation.effect?.updateTiming({ direction: path.dataset.reverse === "true" ? "reverse" : "normal" });
+      animation.playbackRate = speed;
+      animation.play();
+    } else {
+      path.style.animation = "electric-field var(--flow-duration,1800ms) linear infinite";
+      path.style.animationDirection = path.dataset.reverse === "true" ? "reverse" : "normal";
+    }
   }
 
   _update() {
@@ -289,6 +327,8 @@ class ThreeDSolarHomeCard extends HTMLElement {
         ? rawFlow.includes("discharg") ? "Discharging" : rawFlow.includes("charg") ? "Charging" : "Idle"
         : null;
     const gridAvailable = gridRaw !== null || gridExportSeparate !== null;
+    const gridReverse = gridExport > gridImport;
+    const batteryReverse = batteryDischarge > batteryCharge;
 
     const solarMax = Number(this._config.solar_max_w) || SOLAR_HOME_DEFAULTS.solar_max_w;
     const homeMax = Number(this._config.home_max_w) || SOLAR_HOME_DEFAULTS.home_max_w;
@@ -315,8 +355,8 @@ class ThreeDSolarHomeCard extends HTMLElement {
 
     this._flow("solar", solar === null ? null : Math.max(0, solar), solarMax);
     this._flow("home", home, homeMax);
-    this._flow("grid", gridAvailable ? Math.max(gridImport, gridExport) : null, gridMax);
-    this._flow("battery", batteryWatts, homeMax);
+    this._flow("grid", gridAvailable ? Math.max(gridImport, gridExport) : null, gridMax, gridReverse);
+    this._flow("battery", batteryWatts, homeMax, batteryReverse);
     this._updateWeather();
   }
 
@@ -385,12 +425,10 @@ class ThreeDSolarHomeEditor extends HTMLElement {
       </style>
       <div class="editor">
         <ha-form></ha-form>
-        <p class="editor-note">The scale values only adjust cable highlight strength. They never limit or control your inverter. Power in kW is converted to W automatically.</p>
+        <p class="editor-note">The scale values adjust the displayed current's speed and strength only. They never limit or control your inverter. Power in kW is converted to W automatically.</p>
       </div>`;
     this._form = this.shadowRoot.querySelector("ha-form");
     this._form.hass = this._hass;
-    this._form.schema = this._schema();
-    this._form.data = formData;
     this._form.computeLabel = (schema) => schema.label || schema.name;
     this._form.addEventListener("value-changed", (event) => {
       const value = event.detail.value || {};
@@ -400,6 +438,8 @@ class ThreeDSolarHomeEditor extends HTMLElement {
       this._config = next;
       this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: next }, bubbles: true, composed: true }));
     });
+    this._form.schema = this._schema();
+    this._form.data = formData;
   }
 }
 
