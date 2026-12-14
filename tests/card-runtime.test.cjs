@@ -176,6 +176,27 @@ test("power readings drive smooth, visible electric-field waves in the correct d
   assert.match(card.shadowRoot.querySelectorAll('[data-sub="battery"]')[0].textContent, /Discharging/);
 });
 
+test("the four energy readouts use segmented circular gauges that follow live sensor values", () => {
+  const card = makeCard({
+    entities: { solar: "sensor.solar", home: "sensor.home", grid: "sensor.grid", battery_power: "sensor.battery", soc: "sensor.soc" },
+    solar_max_w: 5000, home_max_w: 5500, grid_max_w: 800,
+  }, {
+    "sensor.solar": state(2400), "sensor.home": state(636), "sensor.grid": state(636),
+    "sensor.battery": state(-19), "sensor.soc": state(95, "%"),
+  });
+
+  for (const key of ["solar", "home", "grid", "battery"]) {
+    const segments = card.shadowRoot.querySelectorAll(`[data-gauge="${key}"]`);
+    assert.equal(segments.length, 28, `${key} should have a complete segmented ring`);
+    assert.ok(segments.filter((segment) => segment.dataset.lit === "true").length > 0, `${key} should light segments for a live value`);
+  }
+  assert.equal(card.shadowRoot.querySelectorAll('[data-gauge="battery"]').filter((segment) => segment.dataset.lit === "true").length, 27, "battery ring tracks state of charge");
+  assert.ok(card.shadowRoot.querySelectorAll('[data-gauge="grid"]').filter((segment) => segment.dataset.lit === "true").length > 20, "grid ring responds to its configured 800 W scale");
+  assert.match(card.shadowRoot.html, /class="gauge-icon"/);
+  assert.match(card.shadowRoot.html, /class="metric solar-metric"/);
+  assert.match(card.shadowRoot.html, /class="metric battery-metric"/);
+});
+
 test("live sensor changes update wave speed and direction, then stop cleanly at zero", () => {
   const { Card } = loadCard();
   const card = new Card();

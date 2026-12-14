@@ -3,7 +3,7 @@
  * The card is frontend-only and does not change or depend on Epever Solar.
  */
 
-const SOLAR_HOME_VERSION = "0.2.5";
+const SOLAR_HOME_VERSION = "0.2.6";
 const SOLAR_HOME_DEFAULTS = {
   entities: {},
   grid_polarity: "positive_import",
@@ -82,10 +82,10 @@ class ThreeDSolarHomeCard extends HTMLElement {
     this._flowFrame = null;
     this._flowLastTime = null;
     const routes = {
-      solar: "M500 312 V374 Q500 401 509 421 V457",
-      grid: "M0 580 H430 Q450 580 450 560 V480 Q450 460 470 460",
-      home: "M553 468 Q564 468 564 450 V444 H712 Q740 444 740 416 V398",
-      battery: "M548 549 Q590 549 610 572 H640",
+      solar: "M326 282 H405 Q437 282 451 306 L477 355 Q486 373 500 379 L513 424 V500",
+      grid: "M326 662 H414 Q445 662 445 632 V590 Q445 560 478 560",
+      home: "M707 523 H768 Q792 523 792 499 V337 Q792 310 820 310 H1034",
+      battery: "M691 622 V660 Q691 681 716 681 H1034",
     };
     const fieldPaths = Object.entries(routes).map(([id, route]) => `
       <path class="wire-bed" data-anchor="${id}" d="${route}" />
@@ -135,14 +135,14 @@ class ThreeDSolarHomeCard extends HTMLElement {
         .scene { position:relative; width:100%; max-width:1040px; margin-inline:auto; aspect-ratio:3/2; overflow:hidden; border:1px solid rgba(111,151,190,.22); border-radius:24px; background:radial-gradient(ellipse at 50% 60%,#172a3d 0,#0c1929 55%,#07111f 100%); isolation:isolate; }
         .house-art { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; mix-blend-mode:screen; opacity:.98; pointer-events:none; }
         .wiring { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
-        .wire-bed { fill:none; stroke:#d9e8f9; stroke-opacity:.24; stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+        .wire-bed { fill:none; stroke:#b7d2eb; stroke-opacity:.2; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
         .field-line { fill:none; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; opacity:0; pointer-events:none; }
         .field-line.solar { stroke:url(#wire-solar); }
         .field-line.grid { stroke:url(#wire-grid); }
         .field-line.battery { stroke:url(#wire-battery); }
         .field-line.home { stroke:url(#wire-home); }
-        .field-glow { stroke-width:9px; filter:blur(3.6px); opacity:var(--field-glow,0); }
-        .field-strand { stroke-width:2.2px; filter:drop-shadow(0 0 4px currentColor); opacity:var(--field-strand,0); }
+        .field-glow { stroke-width:6.5px; filter:blur(2.2px); opacity:var(--field-glow,0); }
+        .field-strand { stroke-width:1.8px; filter:drop-shadow(0 0 3px currentColor); opacity:var(--field-strand,0); }
         .field-line[data-active="true"] { opacity:var(--field-strand,0); }
         .field-line.field-glow[data-active="true"] { opacity:var(--field-glow,0); }
         
@@ -152,18 +152,25 @@ class ThreeDSolarHomeCard extends HTMLElement {
         .weather[hidden] { display:none; }
         .weather-icon { color:#d6e8fa; font-size:1.15em; }
         .weather-condition { color:#a9bbcf; font-size:.72em; font-weight:500; }
-        .metric { --metric:#ffd166; position:absolute; z-index:4; width:clamp(108px,16%,168px); min-height:0; padding:4px 7px; border:0; border-radius:10px; color:inherit; background:rgba(8,18,31,.22); box-shadow:none; backdrop-filter:blur(4px); cursor:pointer; text-align:left; transform:translate(-50%,-50%); transition:background-color .2s ease,transform .2s ease; }
-        .metric::before { content:""; position:absolute; left:0; top:9px; bottom:9px; width:2px; border-radius:2px; background:var(--metric); opacity:.95; }
-        .metric:hover { background:rgba(8,18,31,.58); transform:translate(-50%,-52%); }
+        .metric { --metric:#ffd166; position:absolute; z-index:4; display:flex; align-items:center; gap:clamp(7px,1.25vw,14px); width:clamp(205px,29%,322px); min-height:0; padding:0; border:0; border-radius:16px; color:inherit; background:transparent; box-shadow:none; cursor:pointer; text-align:left; transform:translate(-50%,-50%); transition:transform .2s ease,filter .2s ease; }
+        .metric:hover { filter:brightness(1.15); transform:translate(-50%,-52%); }
         .metric:focus-visible { outline:2px solid #d5e7ff; outline-offset:3px; }
-        .solar-metric { --metric:#ffb12e; left:12%; top:16%; }
-        .home-metric { --metric:#45ded5; left:88%; top:16%; }
-        .grid-metric { --metric:#3aaeff; left:12%; top:84%; }
-        .battery-metric { --metric:#56e765; left:88%; top:84%; }
-        .metric-center { position:relative; display:flex; width:100%; min-height:48px; flex-direction:column; justify-content:center; align-items:flex-start; gap:3px; padding-left:5px; }
-        .metric-value { max-width:100%; color:#f4f8ff; font-size:clamp(19px,2.2vw,27px); font-variant-numeric:tabular-nums; font-weight:740; line-height:1.05; letter-spacing:-.035em; white-space:nowrap; }
-        .metric-label { color:#b6c7d9; font-size:clamp(10px,1vw,13px); font-weight:650; letter-spacing:.09em; text-transform:uppercase; }
-        .metric-sub { max-width:100%; color:var(--metric); font-size:clamp(10px,.95vw,12px); font-weight:620; line-height:1.25; white-space:normal; overflow-wrap:anywhere; text-align:left; }
+        .solar-metric { --metric:#ffb12e; left:17%; top:36%; }
+        .home-metric { --metric:#43d4ef; left:83%; top:36%; flex-direction:row-reverse; text-align:right; }
+        .grid-metric { --metric:#3aaeff; left:17%; top:84%; }
+        .battery-metric { --metric:#56e765; left:83%; top:84%; flex-direction:row-reverse; text-align:right; }
+        .gauge-badge { position:relative; display:grid; flex:0 0 38%; max-width:124px; aspect-ratio:1; place-items:center; filter:drop-shadow(0 2px 8px color-mix(in srgb,var(--metric) 22%,transparent)); }
+        .gauge-ring { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+        .gauge-track { fill:none; stroke:rgba(159,190,220,.24); stroke-width:1.2; }
+        .gauge-segment { fill:rgba(145,177,206,.23); transition:fill .24s ease,filter .24s ease,opacity .24s ease; }
+        .gauge-segment[data-lit="true"] { fill:var(--metric); filter:drop-shadow(0 0 2px var(--metric)); }
+        .gauge-inner { fill:rgba(7,18,32,.76); stroke:color-mix(in srgb,var(--metric) 40%,#21364b); stroke-width:1.1; }
+        .gauge-icon { width:39%; height:39%; color:var(--metric); filter:drop-shadow(0 0 7px color-mix(in srgb,var(--metric) 40%,transparent)); }
+        .metric-center { position:relative; display:flex; flex:1 1 auto; min-width:0; min-height:70px; flex-direction:column; justify-content:center; align-items:flex-start; gap:4px; }
+        .home-metric .metric-center, .battery-metric .metric-center { align-items:flex-end; }
+        .metric-value { max-width:100%; color:#f4f8ff; font-size:clamp(20px,2.55vw,32px); font-variant-numeric:tabular-nums; font-weight:760; line-height:1.02; letter-spacing:-.04em; white-space:nowrap; text-shadow:0 2px 12px rgba(0,0,0,.24); }
+        .metric-label { color:#c4d1e1; font-size:clamp(11px,1.15vw,15px); font-weight:650; letter-spacing:.12em; text-transform:uppercase; }
+        .metric-sub { max-width:100%; color:var(--metric); font-size:clamp(10px,1vw,13px); font-weight:620; line-height:1.24; white-space:normal; overflow-wrap:anywhere; text-align:inherit; }
         .mobile-metrics { display:none; }
         .metric-tile { --metric:#ffd166; position:relative; min-width:0; padding:12px 13px 11px; text-align:left; border:1px solid color-mix(in srgb,var(--metric) 35%,#24394d); border-radius:15px; color:#edf5ff; background:linear-gradient(145deg,rgba(20,39,57,.98),rgba(9,22,37,.98)); cursor:pointer; }
         .metric-tile:focus-visible { outline:2px solid #d5e7ff; outline-offset:2px; }
@@ -216,8 +223,30 @@ class ThreeDSolarHomeCard extends HTMLElement {
 
   _metricReadout(key) {
     const title = { solar: "Solar", home: "Home", grid: "Grid", battery: "Battery" }[key];
+    const icons = {
+      solar: '<circle cx="50" cy="50" r="12"/><path d="M50 20v8m0 44v8M20 50h8m44 0h8M29 29l6 6m30 30 6 6m0-42-6 6m-30 30-6 6"/>',
+      home: '<path d="m20 47 30-25 30 25M27 44v32h46V44M43 76V56h14v20"/>',
+      grid: '<path d="m50 20-15 60m15-60 15 60M39 62h22M42 50h16M45 38h10M32 80h36M25 34h50M29 48h42M34 63h32"/>',
+      battery: '<rect x="29" y="27" width="42" height="51" rx="6"/><path d="M42 20h16v7M50 38v30m-12-7h24"/>',
+    }[key];
+    const segmentCount = 28;
+    const segments = Array.from({ length: segmentCount }, (_, index) => {
+      const rotation = index * (360 / segmentCount);
+      return `<rect class="gauge-segment" data-gauge="${key}" data-segment="${index}" data-lit="false" x="46.8" y="3.8" width="6.4" height="10.5" rx="2.1" transform="rotate(${rotation} 50 50)"/>`;
+    }).join("");
     const suffix = key === "battery" ? '<span class="metric-sub" data-sub="battery">—</span>' : `<span class="metric-sub" data-sub="${key}">${key === "solar" ? "Production" : key === "home" ? "Consumption" : "Power"}</span>`;
-    return `<span class="metric-center"><span class="metric-value" data-value="${key}">—</span><span class="metric-label" data-label="${key}">${title}</span>${suffix}</span>`;
+    const gauge = `<span class="gauge-badge" aria-hidden="true"><svg class="gauge-ring" viewBox="0 0 100 100"><circle class="gauge-track" cx="50" cy="50" r="43.2"/>${segments}<circle class="gauge-inner" cx="50" cy="50" r="33.5"/></svg><svg class="gauge-icon" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${icons}</svg></span>`;
+    return `${gauge}<span class="metric-center"><span class="metric-value" data-value="${key}">—</span><span class="metric-label" data-label="${key}">${title}</span>${suffix}</span>`;
+  }
+
+  _setGauge(key, value, scale) {
+    const segments = [...this.shadowRoot.querySelectorAll(`[data-gauge="${key}"]`)];
+    if (!segments.length) return;
+    const ratio = value === null || !Number.isFinite(value)
+      ? 0
+      : Math.max(0, Math.min(1, Math.abs(value) / Math.max(1, scale)));
+    const litCount = Math.round(ratio * segments.length);
+    segments.forEach((segment, index) => { segment.dataset.lit = String(index < litCount); });
   }
 
   _entity(key) {
@@ -286,7 +315,7 @@ class ThreeDSolarHomeCard extends HTMLElement {
     // A visible wave crest should cross the route in about 0.5–1.5 seconds
     // under typical loads. The square-root curve keeps low power visible while
     // still making heavier flow move distinctly faster.
-    state.speed = 90 + response * 280;
+    state.speed = 150 + response * 600;
     state.response = response;
     state.direction = reverse ? -1 : 1;
     state.reducedMotion = reducedMotion;
@@ -322,10 +351,10 @@ class ThreeDSolarHomeCard extends HTMLElement {
     }
     // Broad carrier waves with a traveling envelope read as current moving
     // through a stable cable, instead of bending the entire route like a worm.
-    const wavelength = 180;
+    const wavelength = 210;
     const strandOffsets = { a: 0, b: Math.PI };
     for (const strand of ["a", "b"]) {
-      const amplitude = (3.8 + state.response * 3.2) * (strand === "b" ? .72 : 1);
+      const amplitude = (2.4 + state.response * 2.1) * (strand === "b" ? .72 : 1);
       const phase = state.offset * Math.PI * 2 / wavelength - strandOffsets[strand];
       const coordinates = samples.map((point, index) => {
         const previous = samples[Math.max(0, index - 1)];
@@ -337,7 +366,7 @@ class ThreeDSolarHomeCard extends HTMLElement {
         const normalY = tangentX / magnitude;
         const envelope = Math.max(0, Math.min(1, point.distance / 14, (length - point.distance) / 14));
         const carrier = Math.sin(point.distance * Math.PI * 2 / wavelength - phase);
-        const travelingEnvelope = .68 + .32 * Math.cos(point.distance * Math.PI / wavelength - phase * .5);
+        const travelingEnvelope = .5 + .5 * Math.cos(point.distance * Math.PI / wavelength - phase * .5);
         const displacement = amplitude * carrier * travelingEnvelope * envelope;
         return `${(point.x + normalX * displacement).toFixed(1)},${(point.y + normalY * displacement).toFixed(1)}`;
       });
@@ -436,6 +465,11 @@ class ThreeDSolarHomeCard extends HTMLElement {
     this._setText('[data-sub="battery"]', batterySub);
     if (soc !== null && !hasBatteryWatts) this._setText('[data-value="battery"]', `${this._format(soc)}%`);
     else if (!hasBatteryWatts && voltage !== null) this._setText('[data-value="battery"]', `${this._format(voltage, 1)} V`);
+
+    this._setGauge("solar", solar === null ? null : Math.max(0, solar), solarMax);
+    this._setGauge("home", home, homeMax);
+    this._setGauge("grid", gridAvailable ? Math.max(gridImport, gridExport) : null, gridMax);
+    this._setGauge("battery", soc !== null ? soc : (hasBatteryWatts ? batteryWatts : null), soc !== null ? 100 : homeMax);
 
     this._flow("solar", solar === null ? null : Math.max(0, solar), solarMax);
     this._flow("home", home, homeMax);
