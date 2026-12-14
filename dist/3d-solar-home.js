@@ -3,7 +3,7 @@
  * The card is frontend-only and does not change or depend on Epever Solar.
  */
 
-const SOLAR_HOME_VERSION = "0.2.3";
+const SOLAR_HOME_VERSION = "0.2.4";
 const SOLAR_HOME_DEFAULTS = {
   entities: {},
   grid_polarity: "positive_import",
@@ -141,8 +141,8 @@ class ThreeDSolarHomeCard extends HTMLElement {
         .field-line.grid { stroke:url(#wire-grid); }
         .field-line.battery { stroke:url(#wire-battery); }
         .field-line.home { stroke:url(#wire-home); }
-        .field-glow { stroke-width:7px; filter:blur(2.8px); opacity:var(--field-glow,0); }
-        .field-strand { stroke-width:1.8px; filter:drop-shadow(0 0 3px currentColor); opacity:var(--field-strand,0); }
+        .field-glow { stroke-width:9px; filter:blur(3.6px); opacity:var(--field-glow,0); }
+        .field-strand { stroke-width:2.2px; filter:drop-shadow(0 0 4px currentColor); opacity:var(--field-strand,0); }
         .field-line[data-active="true"] { opacity:var(--field-strand,0); }
         .field-line.field-glow[data-active="true"] { opacity:var(--field-glow,0); }
         
@@ -152,18 +152,18 @@ class ThreeDSolarHomeCard extends HTMLElement {
         .weather[hidden] { display:none; }
         .weather-icon { color:#d6e8fa; font-size:1.15em; }
         .weather-condition { color:#a9bbcf; font-size:.72em; font-weight:500; }
-        .metric { --metric:#ffd166; position:absolute; z-index:4; width:clamp(116px,18%,188px); min-height:64px; padding:9px 12px 8px 14px; border:1px solid rgba(151,177,200,.2); border-radius:14px; color:inherit; background:linear-gradient(145deg,rgba(10,23,38,.88),rgba(8,18,31,.8)); box-shadow:0 8px 22px rgba(1,8,17,.2),inset 0 1px 0 rgba(255,255,255,.035); backdrop-filter:blur(12px); cursor:pointer; text-align:left; transform:translate(-50%,-50%); transition:background-color .2s ease,border-color .2s ease,transform .2s ease; }
-        .metric::before { content:""; position:absolute; left:0; top:14px; bottom:14px; width:3px; border-radius:0 3px 3px 0; background:var(--metric); opacity:.8; }
-        .metric:hover { border-color:color-mix(in srgb,var(--metric) 45%,rgba(151,177,200,.2)); background:linear-gradient(145deg,rgba(14,30,48,.94),rgba(9,20,34,.9)); transform:translate(-50%,-52%); }
+        .metric { --metric:#ffd166; position:absolute; z-index:4; width:clamp(108px,16%,168px); min-height:0; padding:4px 7px; border:0; border-radius:10px; color:inherit; background:rgba(8,18,31,.22); box-shadow:none; backdrop-filter:blur(4px); cursor:pointer; text-align:left; transform:translate(-50%,-50%); transition:background-color .2s ease,transform .2s ease; }
+        .metric::before { content:""; position:absolute; left:0; top:9px; bottom:9px; width:2px; border-radius:2px; background:var(--metric); opacity:.95; }
+        .metric:hover { background:rgba(8,18,31,.58); transform:translate(-50%,-52%); }
         .metric:focus-visible { outline:2px solid #d5e7ff; outline-offset:3px; }
         .solar-metric { --metric:#ffb12e; left:12%; top:16%; }
         .home-metric { --metric:#45ded5; left:88%; top:16%; }
         .grid-metric { --metric:#3aaeff; left:12%; top:84%; }
         .battery-metric { --metric:#56e765; left:88%; top:84%; }
-        .metric-center { position:relative; display:flex; width:100%; min-height:44px; flex-direction:column; justify-content:center; align-items:flex-start; gap:3px; }
-        .metric-value { max-width:100%; color:#f4f8ff; font-size:clamp(17px,1.8vw,22px); font-weight:720; line-height:1.05; letter-spacing:-.04em; white-space:nowrap; }
-        .metric-label { color:#a8b9cb; font-size:8px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; }
-        .metric-sub { max-width:100%; color:var(--metric); font-size:clamp(9px,.82vw,10px); font-weight:600; line-height:1.25; white-space:normal; overflow-wrap:anywhere; text-align:left; }
+        .metric-center { position:relative; display:flex; width:100%; min-height:48px; flex-direction:column; justify-content:center; align-items:flex-start; gap:3px; padding-left:5px; }
+        .metric-value { max-width:100%; color:#f4f8ff; font-size:clamp(19px,2.2vw,27px); font-variant-numeric:tabular-nums; font-weight:740; line-height:1.05; letter-spacing:-.035em; white-space:nowrap; }
+        .metric-label { color:#b6c7d9; font-size:clamp(10px,1vw,13px); font-weight:650; letter-spacing:.09em; text-transform:uppercase; }
+        .metric-sub { max-width:100%; color:var(--metric); font-size:clamp(10px,.95vw,12px); font-weight:620; line-height:1.25; white-space:normal; overflow-wrap:anywhere; text-align:left; }
         .mobile-metrics { display:none; }
         .metric-tile { --metric:#ffd166; position:relative; min-width:0; padding:12px 13px 11px; text-align:left; border:1px solid color-mix(in srgb,var(--metric) 35%,#24394d); border-radius:15px; color:#edf5ff; background:linear-gradient(145deg,rgba(20,39,57,.98),rgba(9,22,37,.98)); cursor:pointer; }
         .metric-tile:focus-visible { outline:2px solid #d5e7ff; outline-offset:2px; }
@@ -275,6 +275,7 @@ class ThreeDSolarHomeCard extends HTMLElement {
       return;
     }
     const level = Math.min(1, magnitude / Math.max(1, scale));
+    const response = Math.sqrt(level);
     const state = this._flowStates.get(id) || {
       anchor: this.shadowRoot.querySelector(`[data-anchor="${id}"]`),
       paths,
@@ -282,14 +283,15 @@ class ThreeDSolarHomeCard extends HTMLElement {
     };
     state.paths = paths;
     state.level = level;
-    state.speed = 12 + Math.pow(level, .68) * 85;
+    state.speed = 20 + response * 92;
+    state.response = response;
     state.direction = reverse ? -1 : 1;
     state.reducedMotion = reducedMotion;
     for (const path of paths) {
       path.dataset.active = "true";
       path.dataset.reverse = String(reverse);
-      path.style.setProperty("--field-glow", `${(.12 + level * .48).toFixed(2)}`);
-      path.style.setProperty("--field-strand", `${(.34 + level * .58).toFixed(2)}`);
+      path.style.setProperty("--field-glow", `${(.30 + response * .60).toFixed(2)}`);
+      path.style.setProperty("--field-strand", `${(.64 + response * .34).toFixed(2)}`);
     }
     if (reducedMotion) {
       state.offset = 0;
@@ -315,10 +317,12 @@ class ThreeDSolarHomeCard extends HTMLElement {
       if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) return;
       samples.push({ distance, x: point.x, y: point.y });
     }
-    const wavelength = 72;
-    const strandOffsets = { a: 0, b: Math.PI * .82 };
+    // A broad, restrained traveling field keeps the cable route legible; the
+    // previous short wavelength made the whole cable look like a moving worm.
+    const wavelength = 240;
+    const strandOffsets = { a: 0, b: Math.PI };
     for (const strand of ["a", "b"]) {
-      const amplitude = (1.1 + state.level * 2.6) * (strand === "b" ? .78 : 1);
+      const amplitude = (2.8 + state.response * 2.4) * (strand === "b" ? .72 : 1);
       const phase = state.offset * Math.PI * 2 / wavelength - strandOffsets[strand];
       const coordinates = samples.map((point, index) => {
         const previous = samples[Math.max(0, index - 1)];
@@ -481,10 +485,6 @@ class ThreeDSolarHomeEditor extends HTMLElement {
       { name: "weather", label: "Weather entity (optional)", selector: { entity: { filter: [{ domain: "weather" }, { domain: "sensor" }] } } },
       { name: "grid_polarity", label: "Single grid sensor sign", selector: { select: { mode: "dropdown", options: [{ value: "positive_import", label: "Positive means importing from grid" }, { value: "positive_export", label: "Positive means exporting to grid" }] } } },
       { name: "battery_polarity", label: "Signed battery sensor sign", selector: { select: { mode: "dropdown", options: [{ value: "positive_charging", label: "Positive means charging" }, { value: "positive_discharging", label: "Positive means discharging" }] } } },
-      { name: "deadband_w", label: "Ignore power below (W)", selector: { number: { min: 0, max: 500, step: 1, mode: "box", unit_of_measurement: "W" } } },
-      { name: "solar_max_w", label: "Solar cable highlight scale (W)", selector: { number: { min: 1, max: 100000, step: 1, mode: "box", unit_of_measurement: "W" } } },
-      { name: "home_max_w", label: "Home and battery cable scale (W)", selector: { number: { min: 1, max: 100000, step: 1, mode: "box", unit_of_measurement: "W" } } },
-      { name: "grid_max_w", label: "Grid cable highlight scale (W)", selector: { number: { min: 1, max: 100000, step: 1, mode: "box", unit_of_measurement: "W" } } },
     ];
   }
 
@@ -497,9 +497,22 @@ class ThreeDSolarHomeEditor extends HTMLElement {
       <style>
         :host { display:block; }
         .editor-note { margin:12px 0 4px; color:var(--secondary-text-color,#9aaabd); font:13px/1.5 var(--paper-font-body1_-_font-family, sans-serif); }
+        .scale-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:14px; }
+        .scale-field { display:block; color:var(--secondary-text-color,#aeb9c9); font:13px/1.4 var(--paper-font-body1_-_font-family,sans-serif); }
+        .scale-field input { display:block; box-sizing:border-box; width:100%; min-height:48px; margin-top:6px; padding:10px 12px; border:1px solid var(--divider-color,#505267); border-radius:8px; outline:none; background:var(--secondary-background-color,#202037); color:var(--primary-text-color,#f4f4fa); font:500 16px/1.2 var(--paper-font-body1_-_font-family,sans-serif); font-variant-numeric:tabular-nums; }
+        .scale-field input:focus { border-color:var(--primary-color,#03a9f4); box-shadow:0 0 0 1px var(--primary-color,#03a9f4); }
+        @media(max-width:600px) { .scale-fields { grid-template-columns:1fr; } }
       </style>
       <div class="editor">
         <ha-form></ha-form>
+        <div class="scale-fields" aria-label="Flow display settings">
+          ${[
+            ["deadband_w", "Ignore power below (W)", 0, 500],
+            ["solar_max_w", "Solar flow scale (W)", 1, 100000],
+            ["home_max_w", "Home and battery flow scale (W)", 1, 100000],
+            ["grid_max_w", "Grid flow scale (W)", 1, 100000],
+          ].map(([key, label, min, max]) => `<label class="scale-field">${label}<input type="text" inputmode="numeric" autocomplete="off" spellcheck="false" data-scale="${key}" data-min="${min}" data-max="${max}" value="${Number(this._config[key] ?? SOLAR_HOME_DEFAULTS[key])}"></label>`).join("")}
+        </div>
         <p class="editor-note">The scale values adjust the displayed current's speed and strength only. They never limit or control your inverter. Power in kW is converted to W automatically.</p>
       </div>`;
     this._form = this.shadowRoot.querySelector("ha-form");
@@ -512,6 +525,31 @@ class ThreeDSolarHomeEditor extends HTMLElement {
       for (const key of entityKeys) if (value[key]) next.entities[key] = value[key];
       this._config = next;
       this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: next }, bubbles: true, composed: true }));
+    });
+    this.shadowRoot.querySelectorAll("[data-scale]").forEach((input) => {
+      const commit = () => {
+        const raw = input.value.trim();
+        if (!/^\d+$/.test(raw)) {
+          input.value = String(this._config[input.dataset.scale] ?? SOLAR_HOME_DEFAULTS[input.dataset.scale]);
+          return;
+        }
+        const value = Number(raw);
+        const min = Number(input.dataset.min);
+        const max = Number(input.dataset.max);
+        if (!Number.isSafeInteger(value) || value < min || value > max) {
+          input.value = String(this._config[input.dataset.scale] ?? SOLAR_HOME_DEFAULTS[input.dataset.scale]);
+          return;
+        }
+        const key = input.dataset.scale;
+        if (value === Number(this._config[key])) return;
+        const next = { ...this._config, [key]: value };
+        this._config = next;
+        this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: next }, bubbles: true, composed: true }));
+      };
+      input.addEventListener("change", commit);
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") { event.preventDefault(); input.blur(); }
+      });
     });
     this._form.schema = this._schema();
     this._form.data = formData;
