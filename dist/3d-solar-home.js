@@ -3,7 +3,7 @@
  * The card is frontend-only and does not change or depend on Epever Solar.
  */
 
-const SOLAR_HOME_VERSION = "0.2.0";
+const SOLAR_HOME_VERSION = "0.2.1";
 const SOLAR_HOME_DEFAULTS = {
   entities: {},
   grid_polarity: "positive_import",
@@ -72,10 +72,6 @@ class ThreeDSolarHomeCard extends HTMLElement {
         <img class="house-art" src="${asset}" alt="3D solar home with rooftop panels and battery storage" loading="eager">
         <svg class="wiring" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true">
           <defs>
-            <filter id="wireGlow" x="-60%" y="-60%" width="220%" height="220%">
-              <feGaussianBlur stdDeviation="6" result="blur" />
-              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
             <linearGradient id="wire-solar" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff2a8"/><stop offset=".5" stop-color="#ffbd43"/><stop offset="1" stop-color="#ff8d27"/></linearGradient>
             <linearGradient id="wire-grid" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#89e3ff"/><stop offset=".5" stop-color="#29aaff"/><stop offset="1" stop-color="#658cff"/></linearGradient>
             <linearGradient id="wire-battery" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#b8ff83"/><stop offset=".5" stop-color="#51ef84"/><stop offset="1" stop-color="#00bc85"/></linearGradient>
@@ -84,7 +80,7 @@ class ThreeDSolarHomeCard extends HTMLElement {
 
           <!-- Fixed cable routes connect each energy source to the house system. -->
           <path class="wire-bed" d="M500 312 V374 Q500 401 509 421 V457" />
-          <path class="wire-bed" d="M119 447 H145 V507 Q145 542 211 542 H456" />
+          <path class="wire-bed" d="M0 580 H430 Q450 580 450 560 V480 Q450 460 470 460" />
           <path class="wire-bed" d="M550 499 H653 Q696 499 710 463 V398 H740" />
           <path class="wire-bed" d="M548 549 Q590 549 610 572 H640" />
 
@@ -93,23 +89,6 @@ class ThreeDSolarHomeCard extends HTMLElement {
           <path id="flow-home" class="wire-flow home" pathLength="100" d="M550 499 H653 Q696 499 710 463 V398 H740" />
           <path id="flow-battery" class="wire-flow battery" pathLength="100" d="M548 549 Q590 549 610 572 H640" />
 
-          <!-- Utility pole and small home distribution box complete the cable endpoints. -->
-          <g class="utility-pole">
-            <path d="M111 396 V526 M92 409 H132 M99 400 V416 M124 400 V416" />
-            <path d="M103 431 H119 V463 H103 Z" />
-            <circle cx="111" cy="447" r="4" />
-          </g>
-          <g class="distribution-box">
-            <rect x="740" y="374" width="34" height="48" rx="5" />
-            <path d="M748 386 H766 M748 393 H766 M748 400 H760" />
-            <circle cx="766" cy="412" r="2" />
-          </g>
-
-          <!-- Thin white leader lines connect the readouts to the devices they describe. -->
-          <path class="leader" d="M220 208 H295 Q350 208 380 242 L414 268" />
-          <path class="leader" d="M988 208 H920 Q870 208 835 265 L759 374" />
-          <path class="leader" d="M144 536 V492 Q144 480 144 466" />
-          <path class="leader" d="M988 624 H908 Q860 624 816 600 L695 574" />
         </svg>
 
         <div class="weather" id="weather-desktop" hidden>
@@ -119,16 +98,16 @@ class ThreeDSolarHomeCard extends HTMLElement {
         </div>
 
         <button class="metric solar-metric" data-more-info="solar" type="button" aria-label="Solar production history">
-          ${this._gauge("solar")}
+          ${this._metricReadout("solar")}
         </button>
         <button class="metric home-metric" data-more-info="home" type="button" aria-label="Home consumption history">
-          ${this._gauge("home")}
+          ${this._metricReadout("home")}
         </button>
         <button class="metric grid-metric" data-more-info="grid" type="button" aria-label="Grid power history">
-          ${this._gauge("grid")}
+          ${this._metricReadout("grid")}
         </button>
         <button class="metric battery-metric" data-more-info="battery_power" type="button" aria-label="Battery power history">
-          ${this._gauge("battery")}
+          ${this._metricReadout("battery")}
         </button>
       </div>`;
 
@@ -139,41 +118,32 @@ class ThreeDSolarHomeCard extends HTMLElement {
         .scene { position:relative; width:100%; max-width:1040px; margin-inline:auto; aspect-ratio:3/2; overflow:hidden; border:1px solid rgba(111,151,190,.22); border-radius:24px; background:radial-gradient(ellipse at 50% 60%,#172a3d 0,#0c1929 55%,#07111f 100%); isolation:isolate; }
         .house-art { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; mix-blend-mode:screen; opacity:.98; pointer-events:none; }
         .wiring { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
-        .wire-bed { fill:none; stroke:#d9e8f9; stroke-opacity:.19; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; }
-        .wire-flow { fill:none; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:none; opacity:0; filter:url(#wireGlow); }
+        .wire-bed { fill:none; stroke:#d9e8f9; stroke-opacity:.16; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+        .wire-flow { fill:none; stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
         .wire-flow.solar { stroke:url(#wire-solar); }
         .wire-flow.grid { stroke:url(#wire-grid); }
         .wire-flow.battery { stroke:url(#wire-battery); }
         .wire-flow.home { stroke:url(#wire-home); }
-        .wire-flow[data-active="true"] { opacity:var(--flow-opacity,.75); stroke-width:var(--flow-width,7); }
+        .wire-flow[data-active="true"] { opacity:var(--flow-opacity,.3); }
         
         
         
-        .leader { fill:none; stroke:#f5f8ff; stroke-opacity:.72; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
-        .utility-pole { fill:none; stroke:#b8cadd; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 5px #09101a); }
-        .utility-pole circle { fill:#66c9ff; stroke:none; }
-        .distribution-box rect { fill:#d7e3ec; fill-opacity:.96; stroke:#5d778e; stroke-width:2; filter:drop-shadow(0 0 5px #050b12); }
-        .distribution-box path { fill:none; stroke:#677e90; stroke-width:2; stroke-linecap:round; }
-        .distribution-box circle { fill:#47e6bb; }
         .weather { position:absolute; z-index:3; left:2.6%; top:3%; display:flex; align-items:center; gap:8px; min-height:32px; padding:4px 10px; border-radius:18px; color:#f1f5fb; background:rgba(9,19,32,.64); backdrop-filter:blur(10px); font-size:clamp(12px,1.35vw,18px); font-weight:650; }
         .weather[hidden] { display:none; }
         .weather-icon { color:#d6e8fa; font-size:1.15em; }
         .weather-condition { color:#a9bbcf; font-size:.72em; font-weight:500; }
-        .metric { --metric:#ffd166; position:absolute; z-index:4; width:clamp(112px,17%,178px); aspect-ratio:1; padding:0; border:0; border-radius:50%; color:inherit; background:transparent; cursor:pointer; transform:translate(-50%,-50%); }
-        .metric:hover .gauge-ring { filter:drop-shadow(0 0 12px var(--metric)); }
+        .metric { --metric:#ffd166; position:absolute; z-index:4; width:clamp(116px,18%,188px); min-height:64px; padding:9px 12px 8px 14px; border:1px solid rgba(151,177,200,.2); border-radius:14px; color:inherit; background:linear-gradient(145deg,rgba(10,23,38,.88),rgba(8,18,31,.8)); box-shadow:0 8px 22px rgba(1,8,17,.2),inset 0 1px 0 rgba(255,255,255,.035); backdrop-filter:blur(12px); cursor:pointer; text-align:left; transform:translate(-50%,-50%); transition:background-color .2s ease,border-color .2s ease,transform .2s ease; }
+        .metric::before { content:""; position:absolute; left:0; top:14px; bottom:14px; width:3px; border-radius:0 3px 3px 0; background:var(--metric); opacity:.8; }
+        .metric:hover { border-color:color-mix(in srgb,var(--metric) 45%,rgba(151,177,200,.2)); background:linear-gradient(145deg,rgba(14,30,48,.94),rgba(9,20,34,.9)); transform:translate(-50%,-52%); }
         .metric:focus-visible { outline:2px solid #d5e7ff; outline-offset:3px; }
-        .solar-metric { --metric:#ffb12e; left:12%; top:26%; }
-        .home-metric { --metric:#45ded5; left:88%; top:26%; }
-        .grid-metric { --metric:#3aaeff; left:12%; top:78%; }
-        .battery-metric { --metric:#56e765; left:88%; top:78%; }
-        .gauge-svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; transform:rotate(-90deg); }
-        .gauge-track,.gauge-ring { fill:none; stroke-width:8; }
-        .gauge-track { stroke:#31475b; stroke-opacity:.9; }
-        .gauge-ring { stroke:var(--metric); stroke-linecap:round; stroke-dasharray:276.46; stroke-dashoffset:276.46; filter:drop-shadow(0 0 7px var(--metric)); transition:stroke-dashoffset .6s ease; }
-        .gauge-center { position:absolute; inset:8%; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:3px; border-radius:50%; background:rgba(8,17,30,.87); backdrop-filter:blur(8px); }
-        .gauge-value { max-width:100%; overflow:visible; color:#f4f8ff; font-size:clamp(13px,1.8vw,23px); font-weight:740; line-height:1.12; letter-spacing:-.035em; white-space:nowrap; }
-        .gauge-label { color:#a8b9cb; font-size:clamp(9px,.95vw,12px); font-weight:650; letter-spacing:.09em; text-transform:uppercase; }
-        .gauge-sub { max-width:100%; overflow:visible; color:var(--metric); font-size:clamp(9px,.92vw,12px); font-weight:650; line-height:1.2; white-space:normal; text-align:center; }
+        .solar-metric { --metric:#ffb12e; left:12%; top:16%; }
+        .home-metric { --metric:#45ded5; left:88%; top:16%; }
+        .grid-metric { --metric:#3aaeff; left:12%; top:84%; }
+        .battery-metric { --metric:#56e765; left:88%; top:84%; }
+        .metric-center { position:relative; display:flex; width:100%; min-height:44px; flex-direction:column; justify-content:center; align-items:flex-start; gap:3px; }
+        .metric-value { max-width:100%; color:#f4f8ff; font-size:clamp(17px,1.8vw,22px); font-weight:720; line-height:1.05; letter-spacing:-.04em; white-space:nowrap; }
+        .metric-label { color:#a8b9cb; font-size:8px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; }
+        .metric-sub { max-width:100%; color:var(--metric); font-size:clamp(9px,.82vw,10px); font-weight:600; line-height:1.25; white-space:normal; overflow-wrap:anywhere; text-align:left; }
         .mobile-metrics { display:none; }
         .metric-tile { --metric:#ffd166; position:relative; min-width:0; padding:12px 13px 11px; text-align:left; border:1px solid color-mix(in srgb,var(--metric) 35%,#24394d); border-radius:15px; color:#edf5ff; background:linear-gradient(145deg,rgba(20,39,57,.98),rgba(9,22,37,.98)); cursor:pointer; }
         .metric-tile:focus-visible { outline:2px solid #d5e7ff; outline-offset:2px; }
@@ -195,15 +165,9 @@ class ThreeDSolarHomeCard extends HTMLElement {
           
           
           
-          .metric { display:none; }           .leader { display:none; }
-          .wire-bed { stroke-width:10; }
-          
-          .distribution-box { display:none; }
+          .metric { display:none; }
+          .wire-bed { stroke-width:4; }
           .mobile-metrics { display:grid; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .wire-flow[data-moving="true"] { animation:none; opacity:.82; stroke-dasharray:none; }
-          .gauge-ring { transition:none; }
         }
       </style>
       <ha-card>
@@ -225,10 +189,10 @@ class ThreeDSolarHomeCard extends HTMLElement {
     });
   }
 
-  _gauge(key) {
+  _metricReadout(key) {
     const title = { solar: "Solar", home: "Home", grid: "Grid", battery: "Battery" }[key];
-    const suffix = key === "battery" ? '<span class="gauge-sub" data-sub="battery">—</span>' : `<span class="gauge-sub" data-sub="${key}">${key === "solar" ? "Production" : key === "home" ? "Consumption" : "Power"}</span>`;
-    return `<svg class="gauge-svg" viewBox="0 0 100 100" aria-hidden="true"><circle class="gauge-track" cx="50" cy="50" r="44"/><circle class="gauge-ring" data-ring="${key}" cx="50" cy="50" r="44"/></svg><span class="gauge-center"><span class="gauge-value" data-value="${key}">—</span><span class="gauge-label" data-label="${key}">${title}</span>${suffix}</span>`;
+    const suffix = key === "battery" ? '<span class="metric-sub" data-sub="battery">—</span>' : `<span class="metric-sub" data-sub="${key}">${key === "solar" ? "Production" : key === "home" ? "Consumption" : "Power"}</span>`;
+    return `<span class="metric-center"><span class="metric-value" data-value="${key}">—</span><span class="metric-label" data-label="${key}">${title}</span>${suffix}</span>`;
   }
 
   _entity(key) {
@@ -268,7 +232,20 @@ class ThreeDSolarHomeCard extends HTMLElement {
     this.shadowRoot.querySelectorAll(selector).forEach((node) => { node.textContent = value; });
   }
 
-  _flow(id, watts, scale) {     const path = this.shadowRoot.getElementById(`flow-${id}`);     if (!path) return;     const threshold = Math.max(0, Number(this._config.deadband_w) || 0);     const magnitude = Math.abs(watts || 0);     const active = watts !== null && magnitude > threshold;     path.dataset.active = String(active);     if (!active) {       path.style.setProperty("--flow-opacity", "0");       path.style.setProperty("--flow-width", "7px");       return;     }     const level = Math.sqrt(Math.min(1, magnitude / Math.max(1, scale)));     path.style.setProperty("--flow-opacity", `${(.34 + level * .52).toFixed(2)}`);     path.style.setProperty("--flow-width", `${(5.5 + level * 2.5).toFixed(1)}px`);   }
+  _flow(id, watts, scale) {
+    const path = this.shadowRoot.getElementById(`flow-${id}`);
+    if (!path) return;
+    const threshold = Math.max(0, Number(this._config.deadband_w) || 0);
+    const magnitude = Math.abs(watts || 0);
+    const active = watts !== null && magnitude > threshold;
+    path.dataset.active = String(active);
+    if (!active) {
+      path.style.setProperty("--flow-opacity", "0");
+      return;
+    }
+    const level = Math.sqrt(Math.min(1, magnitude / Math.max(1, scale)));
+    path.style.setProperty("--flow-opacity", `${(.14 + level * .2).toFixed(2)}`);
+  }
 
   _update() {
     const solar = this._number("solar");
@@ -336,18 +313,6 @@ class ThreeDSolarHomeCard extends HTMLElement {
     if (soc !== null && !hasBatteryWatts) this._setText('[data-value="battery"]', `${this._format(soc)}%`);
     else if (!hasBatteryWatts && voltage !== null) this._setText('[data-value="battery"]', `${this._format(voltage, 1)} V`);
 
-    const ratios = {
-      solar: solar === null ? 0 : Math.max(0, Math.min(1, Math.abs(solar) / solarMax)),
-      home: home === null ? 0 : Math.max(0, Math.min(1, Math.abs(home) / homeMax)),
-      grid: gridAvailable ? Math.max(gridImport, gridExport) / gridMax : 0,
-      battery: soc === null ? (hasBatteryWatts ? Math.min(1, batteryWatts / homeMax) : 0) : Math.max(0, Math.min(1, soc / 100)),
-    };
-    for (const [key, ratioValue] of Object.entries(ratios)) {
-      this.shadowRoot.querySelectorAll(`[data-ring="${key}"]`).forEach((ring) => {
-        ring.style.strokeDashoffset = String(276.46 * (1 - Math.max(0, Math.min(1, ratioValue))));
-      });
-    }
-
     this._flow("solar", solar === null ? null : Math.max(0, solar), solarMax);
     this._flow("home", home, homeMax);
     this._flow("grid", gridAvailable ? Math.max(gridImport, gridExport) : null, gridMax);
@@ -402,9 +367,9 @@ class ThreeDSolarHomeEditor extends HTMLElement {
       { name: "grid_polarity", label: "Single grid sensor sign", selector: { select: { mode: "dropdown", options: [{ value: "positive_import", label: "Positive means importing from grid" }, { value: "positive_export", label: "Positive means exporting to grid" }] } } },
       { name: "battery_polarity", label: "Signed battery sensor sign", selector: { select: { mode: "dropdown", options: [{ value: "positive_charging", label: "Positive means charging" }, { value: "positive_discharging", label: "Positive means discharging" }] } } },
       { name: "deadband_w", label: "Ignore power below (W)", selector: { number: { min: 0, max: 500, step: 1, mode: "box", unit_of_measurement: "W" } } },
-      { name: "solar_max_w", label: "Solar gauge and flow scale (W)", selector: { number: { min: 1, max: 100000, step: 1, mode: "box", unit_of_measurement: "W" } } },
-      { name: "home_max_w", label: "Home and battery flow scale (W)", selector: { number: { min: 1, max: 100000, step: 1, mode: "box", unit_of_measurement: "W" } } },
-      { name: "grid_max_w", label: "Grid gauge and flow scale (W)", selector: { number: { min: 1, max: 100000, step: 1, mode: "box", unit_of_measurement: "W" } } },
+      { name: "solar_max_w", label: "Solar cable highlight scale (W)", selector: { number: { min: 1, max: 100000, step: 1, mode: "box", unit_of_measurement: "W" } } },
+      { name: "home_max_w", label: "Home and battery cable scale (W)", selector: { number: { min: 1, max: 100000, step: 1, mode: "box", unit_of_measurement: "W" } } },
+      { name: "grid_max_w", label: "Grid cable highlight scale (W)", selector: { number: { min: 1, max: 100000, step: 1, mode: "box", unit_of_measurement: "W" } } },
     ];
   }
 
@@ -420,7 +385,7 @@ class ThreeDSolarHomeEditor extends HTMLElement {
       </style>
       <div class="editor">
         <ha-form></ha-form>
-        <p class="editor-note">The scale values only adjust the visual gauge range and steady cable highlight. They never limit or control your inverter. Power in kW is converted to W automatically.</p>
+        <p class="editor-note">The scale values only adjust cable highlight strength. They never limit or control your inverter. Power in kW is converted to W automatically.</p>
       </div>`;
     this._form = this.shadowRoot.querySelector("ha-form");
     this._form.hass = this._hass;
