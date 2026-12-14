@@ -8,16 +8,16 @@
 
 ## Highlights
 
-- Four selectable power channels with separate colors and correctly anchored cable routes.
-- Fixed, solid cable highlights respond to measured watts with steady brightness and width. No lines or dots move.
+- Four selectable power channels with separate colors and carefully routed cables.
+- Subtle, static cable highlights respond to measured watts through opacity only. No glowing effects, moving lines, or dots.
 - Grid direction and battery charge/discharge direction follow signed sensors, with polarity choices for different integrations.
 - Optional split import/export and split battery charge/discharge sensors.
 - Power sensors in kW are converted to W automatically.
 - Weather can be shown as a small condition and temperature label.
 - Tapping a reading opens that sensor's Home Assistant details and history.
-- Responsive Home Assistant layout: gauges on desktop, a compact scene and two-by-two readings on narrow screens.
+- Responsive Home Assistant layout: compact glass readouts on desktop and a two-by-two reading grid on narrow screens.
 - Configurable deadband suppresses near-zero sensor noise. Cable highlights remain steady with no moving effects.
-- Scale settings only affect the visual gauges and steady cable highlights; they never limit inverter output.
+- Scale settings only adjust the cable highlight strength; they never limit inverter output.
 
 <!-- ha-marketplace:exclude-start -->
 ## Install
@@ -102,7 +102,7 @@ The companion app controls operating-system widget refresh. Android can use noti
 
 ## Flow rendering
 
-The visual approach follows the configurable sensor mapping and measured power flow used by [Fronius Flow Card](https://github.com/tsrz/fronius-flow-card). 3D Solar Home uses its own house scene and fixed, solid cable routes. Measured power sets a steady highlight's brightness and width; signed grid and battery sensors determine the status text and direction labels. The card does not animate the cables or simulate electron velocity.
+The visual approach follows the configurable sensor mapping and measured power flow used by [Fronius Flow Card](https://github.com/tsrz/fronius-flow-card). 3D Solar Home uses its own house scene and fixed, carefully routed cable paths. Measured power adjusts only the subtle highlight opacity; the routes never move, pulse, or glow. Signed grid and battery sensors determine the status text and direction labels.
 
 ## Development
 
