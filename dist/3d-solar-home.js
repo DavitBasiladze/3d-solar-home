@@ -3,7 +3,7 @@
  * The card is frontend-only and does not change or depend on Epever Solar.
  */
 
-const SOLAR_HOME_VERSION = "0.2.7";
+const SOLAR_HOME_VERSION = "0.2.8";
 const SOLAR_HOME_DEFAULTS = {
   entities: {},
   grid_polarity: "positive_import",
@@ -82,10 +82,10 @@ class ThreeDSolarHomeCard extends HTMLElement {
     this._flowFrame = null;
     this._flowLastTime = null;
     const routes = {
-      solar: "M378 174 C431 174 457 207 475 247 C493 286 519 303 520 340 C521 389 511 430 516 480",
-      grid: "M378 656 C429 656 454 668 458 631 C461 596 435 573 455 547 C471 526 486 503 500 480",
-      home: "M850 460 C898 447 927 419 946 380 C967 339 964 305 993 274 C1008 258 1024 245 1040 231",
-      battery: "M672 550 C706 568 728 592 770 592 H958 C993 592 1018 596 1040 605",
+      solar: "M262 220 C318 219 359 240 398 273 C443 311 479 331 520 340",
+      grid: "M262 614 C328 614 368 588 409 557 C445 529 472 499 500 480",
+      home: "M850 450 C875 420 882 374 899 340 C920 300 914 258 938 220",
+      battery: "M760 592 C810 592 845 598 878 605 C900 611 919 614 938 614",
     };
     const fieldPaths = Object.entries(routes).map(([id, route]) => `
       <path class="wire-bed" data-anchor="${id}" d="${route}" />
@@ -133,7 +133,7 @@ class ThreeDSolarHomeCard extends HTMLElement {
         :host { display:block; color:#f0f6ff; font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
         ha-card { overflow:hidden; padding:0; border:0; box-shadow:none; background:transparent; }
         .scene { position:relative; width:100%; max-width:1040px; margin-inline:auto; aspect-ratio:3/2; overflow:hidden; border:1px solid rgba(111,151,190,.22); border-radius:24px; background:radial-gradient(ellipse at 50% 60%,#172a3d 0,#0c1929 55%,#07111f 100%); isolation:isolate; }
-        .house-art { position:absolute; left:17%; top:17%; width:66%; height:66%; object-fit:contain; mix-blend-mode:screen; opacity:.98; pointer-events:none; }
+        .house-art { position:absolute; left:19%; top:21%; width:62%; height:60%; object-fit:contain; mix-blend-mode:screen; opacity:.98; pointer-events:none; }
         .wiring { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
         .wire-bed { fill:none; stroke:#b7d2eb; stroke-opacity:.18; stroke-width:1.25; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
         .field-line { fill:none; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; opacity:0; pointer-events:none; }
@@ -141,8 +141,8 @@ class ThreeDSolarHomeCard extends HTMLElement {
         .field-line.grid { stroke:url(#wire-grid); }
         .field-line.battery { stroke:url(#wire-battery); }
         .field-line.home { stroke:url(#wire-home); }
-        .field-glow { stroke-width:4px; filter:blur(1.35px); opacity:var(--field-glow,0); }
-        .field-strand { stroke-width:1.4px; filter:drop-shadow(0 0 2.2px currentColor); opacity:var(--field-strand,0); }
+        .field-glow { stroke-width:2.6px; filter:blur(.85px); opacity:var(--field-glow,0); }
+        .field-strand { stroke-width:1.15px; filter:drop-shadow(0 0 1.4px currentColor); opacity:var(--field-strand,0); }
         .field-line[data-active="true"] { opacity:var(--field-strand,0); }
         .field-line.field-glow[data-active="true"] { opacity:var(--field-glow,0); }
         
@@ -155,10 +155,10 @@ class ThreeDSolarHomeCard extends HTMLElement {
         .metric { --metric:#ffd166; position:absolute; z-index:4; display:flex; align-items:center; gap:clamp(7px,1.1vw,12px); width:clamp(220px,27%,290px); min-height:0; padding:0; border:0; border-radius:16px; color:inherit; background:transparent; box-shadow:none; cursor:pointer; text-align:left; transform:translate(-50%,-50%); transition:transform .2s ease,filter .2s ease; }
         .metric:hover { filter:brightness(1.15); transform:translate(-50%,-52%); }
         .metric:focus-visible { outline:2px solid #d5e7ff; outline-offset:3px; }
-        .solar-metric { --metric:#ffb12e; left:18%; top:22%; }
-        .home-metric { --metric:#43d4ef; left:82%; top:22%; flex-direction:row-reverse; text-align:right; }
-        .grid-metric { --metric:#3aaeff; left:18%; top:82%; }
-        .battery-metric { --metric:#56e765; left:82%; top:82%; flex-direction:row-reverse; text-align:right; }
+        .solar-metric { --metric:#ffb12e; left:27%; top:22%; }
+        .home-metric { --metric:#43d4ef; left:73%; top:22%; flex-direction:row-reverse; text-align:right; }
+        .grid-metric { --metric:#3aaeff; left:27%; top:78%; }
+        .battery-metric { --metric:#56e765; left:73%; top:78%; flex-direction:row-reverse; text-align:right; }
         .gauge-badge { position:relative; display:grid; flex:0 0 36%; max-width:108px; aspect-ratio:1; place-items:center; filter:drop-shadow(0 2px 7px color-mix(in srgb,var(--metric) 18%,transparent)); }
         .gauge-ring { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
         .gauge-track { fill:none; stroke:rgba(159,190,220,.24); stroke-width:1.2; }

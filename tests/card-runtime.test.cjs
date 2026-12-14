@@ -215,7 +215,23 @@ test("the house and all four gauges are centered in a symmetric card layout", ()
   assert.equal(grid.left + battery.left, 100, "bottom gauges are mirrored around the centerline");
   assert.equal(solar.top, home.top, "top gauge centers share a row");
   assert.equal(grid.top, battery.top, "bottom gauge centers share a row");
-  assert.match(styles, /\.house-art \{[^}]*left:17%; top:17%; width:66%; height:66%;/);
+  assert.equal(solar.top + grid.top, 100, "top and bottom gauge rows are vertically mirrored");
+  assert.equal(home.top + battery.top, 100, "right gauge rows are vertically mirrored");
+  const badgeCenterPercent = (groupCenter, groupWidth, badgeWidth) => groupCenter - groupWidth / 2 + badgeWidth / 2;
+  const leftBadgeCenter = badgeCenterPercent(solar.left, 27, 27 * .36);
+  const rightBadgeCenter = home.left + 27 / 2 - (27 * .36) / 2;
+  assert.ok(leftBadgeCenter > 13 && leftBadgeCenter < 22, "left gauge stays comfortably inside the scene");
+  assert.equal(Math.round(leftBadgeCenter + rightBadgeCenter), 100, "gauge centers are mirrored, not just their metric groups");
+  assert.match(styles, /\.house-art \{[^}]*left:19%; top:21%; width:62%; height:60%;/);
+  assert.match(styles, /\.solar-metric \{[^}]*left:27%; top:22%;/);
+  assert.match(styles, /\.home-metric \{[^}]*left:73%; top:22%;/);
+  assert.match(styles, /\.grid-metric \{[^}]*left:27%; top:78%;/);
+  assert.match(styles, /\.battery-metric \{[^}]*left:73%; top:78%;/);
+  const anchorPath = (key) => card.shadowRoot.querySelectorAll(`[data-anchor="${key}"]`)[0].attributes.d;
+  assert.match(anchorPath("solar"), /^M262 220/);
+  assert.match(anchorPath("grid"), /^M262 614/);
+  assert.match(anchorPath("home"), /^M850 450/);
+  assert.match(anchorPath("battery"), /^M760 592/);
 });
 
 test("live sensor changes update wave speed and direction, then stop cleanly at zero", () => {
