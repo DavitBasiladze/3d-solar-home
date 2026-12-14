@@ -85,7 +85,7 @@ class ThreeDSolarHomeCard extends HTMLElement {
           <path class="wire-bed" d="M548 549 Q590 549 610 572 H640" />
 
           <path id="flow-solar" class="wire-flow solar" pathLength="100" d="M500 312 V374 Q500 401 509 421 V457" />
-          <path id="flow-grid" class="wire-flow grid" pathLength="100" d="M119 447 H145 V507 Q145 542 211 542 H456" />
+          <path id="flow-grid" class="wire-flow grid" pathLength="100" d="M0 580 H430 Q450 580 450 560 V480 Q450 460 470 460" />
           <path id="flow-home" class="wire-flow home" pathLength="100" d="M550 499 H653 Q696 499 710 463 V398 H740" />
           <path id="flow-battery" class="wire-flow battery" pathLength="100" d="M548 549 Q590 549 610 572 H640" />
 
