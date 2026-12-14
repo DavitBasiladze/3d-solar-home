@@ -9,7 +9,7 @@
 ## Highlights
 
 - Four selectable power channels with separate colors and carefully routed cables.
-- Smooth, glowing current pulses travel along the cables; measured watts set their speed and brightness, with no moving dots.
+- Two thin, continuous electric-field strands ripple along each cable; measured watts set their speed and brightness, with no dots or segmented bars.
 - Grid direction and battery charge/discharge direction follow signed sensors, with polarity choices for different integrations.
 - Optional split import/export and split battery charge/discharge sensors.
 - Power sensors in kW are converted to W automatically.
@@ -17,7 +17,7 @@
 - Tapping a reading opens that sensor's Home Assistant details and history.
 - Responsive Home Assistant layout: compact glass readouts on desktop and a two-by-two reading grid on narrow screens.
 - Configurable deadband suppresses near-zero sensor noise and stops the corresponding flow animation.
-- Scale settings tune the visual flow speed and brightness only; they never limit inverter output.
+- Scale settings in the card editor tune visual flow speed and brightness only; they never limit inverter output.
 
 <!-- ha-marketplace:exclude-start -->
 ## Install
@@ -102,7 +102,7 @@ The companion app controls operating-system widget refresh. Android can use noti
 
 ## Flow rendering
 
-The visual approach follows the configurable sensor mapping and measured power flow used by [Fronius Flow Card](https://github.com/tsrz/fronius-flow-card). 3D Solar Home uses its own house scene and fixed cable paths. A broad, rounded light wave travels along each active path; there are no particle dots. Its speed and brightness follow the selected sensor's measured watts relative to that channel's visual scale. Grid import/export and battery charge/discharge reverse the animation direction. These animations illustrate sensor readings and do not control inverter behavior. Reduced-motion settings replace animation with a steady active highlight.
+The visual approach follows the configurable sensor mapping and measured power flow used by [Fronius Flow Card](https://github.com/tsrz/fronius-flow-card). 3D Solar Home uses its own house scene and fixed cable paths. An active path shows two thin, softly glowing sine-wave strands that stay attached to the cable route. Measured watts relative to each channel's visual scale set the traveling waves' speed, amplitude, and brightness. Grid import/export and battery charge/discharge reverse the wave direction. These effects illustrate sensor readings and do not control inverter behavior. Reduced-motion settings show a stationary, subdued field.
 
 ## Development
 
