@@ -3,7 +3,7 @@
  * The card is frontend-only and does not change or depend on Epever Solar.
  */
 
-const SOLAR_HOME_VERSION = "0.2.2";
+const SOLAR_HOME_VERSION = "0.2.3";
 const SOLAR_HOME_DEFAULTS = {
   entities: {},
   grid_polarity: "positive_import",
@@ -61,13 +61,38 @@ class ThreeDSolarHomeCard extends HTMLElement {
     if (this._config && this.shadowRoot) this._update();
   }
 
+  connectedCallback() {
+    this._scheduleFlowFrame();
+  }
+
+  disconnectedCallback() {
+    if (this._flowFrame !== null && this._flowFrame !== undefined) window.cancelAnimationFrame?.(this._flowFrame);
+    this._flowFrame = null;
+    this._flowLastTime = null;
+  }
+
   getCardSize() {
     return 6;
   }
 
   _render() {
     const asset = this._config.image || new URL("./solar-home.png", import.meta.url).href;
-    this._flowAnimations = new WeakMap();
+    if (this._flowFrame !== null && this._flowFrame !== undefined) window.cancelAnimationFrame?.(this._flowFrame);
+    this._flowStates = new Map();
+    this._flowFrame = null;
+    this._flowLastTime = null;
+    const routes = {
+      solar: "M500 312 V374 Q500 401 509 421 V457",
+      grid: "M0 580 H430 Q450 580 450 560 V480 Q450 460 470 460",
+      home: "M553 468 Q564 468 564 450 V444 H712 Q740 444 740 416 V398",
+      battery: "M548 549 Q590 549 610 572 H640",
+    };
+    const fieldPaths = Object.entries(routes).map(([id, route]) => `
+      <path class="wire-bed" data-anchor="${id}" d="${route}" />
+      <path class="field-line field-glow ${id}" data-flow="${id}" data-layer="glow-a" data-strand="a" d="${route}" />
+      <path class="field-line field-strand ${id}" data-flow="${id}" data-layer="strand-a" data-strand="a" d="${route}" />
+      <path class="field-line field-glow ${id}" data-flow="${id}" data-layer="glow-b" data-strand="b" d="${route}" />
+      <path class="field-line field-strand ${id}" data-flow="${id}" data-layer="strand-b" data-strand="b" d="${route}" />`).join("");
     const scene = (mobile = false) => `
       <div class="scene ${mobile ? "scene-mobile" : "scene-desktop"}">
         <img class="house-art" src="${asset}" alt="3D solar home with rooftop panels and battery storage" loading="eager">
@@ -79,17 +104,8 @@ class ThreeDSolarHomeCard extends HTMLElement {
             <linearGradient id="wire-home" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#a9fff2"/><stop offset=".5" stop-color="#50e8dc"/><stop offset="1" stop-color="#73caff"/></linearGradient>
           </defs>
 
-          <!-- Fixed cable routes connect each energy source to the house system. -->
-          <path class="wire-bed" d="M500 312 V374 Q500 401 509 421 V457" />
-          <path class="wire-bed" d="M0 580 H430 Q450 580 450 560 V480 Q450 460 470 460" />
-          <path class="wire-bed" d="M553 468 Q564 468 564 450 V444 H712 Q740 444 740 416 V398" />
-          <path class="wire-bed" d="M548 549 Q590 549 610 572 H640" />
-
-          <path id="flow-solar" class="wire-flow solar" pathLength="100" d="M500 312 V374 Q500 401 509 421 V457" />
-          <path id="flow-grid" class="wire-flow grid" pathLength="100" d="M0 580 H430 Q450 580 450 560 V480 Q450 460 470 460" />
-          <path id="flow-home" class="wire-flow home" pathLength="100" d="M553 468 Q564 468 564 450 V444 H712 Q740 444 740 416 V398" />
-          <path id="flow-battery" class="wire-flow battery" pathLength="100" d="M548 549 Q590 549 610 572 H640" />
-
+          <!-- Continuous field strands ripple along each measured energy route. -->
+          ${fieldPaths}
         </svg>
 
         <div class="weather" id="weather-desktop" hidden>
@@ -119,14 +135,16 @@ class ThreeDSolarHomeCard extends HTMLElement {
         .scene { position:relative; width:100%; max-width:1040px; margin-inline:auto; aspect-ratio:3/2; overflow:hidden; border:1px solid rgba(111,151,190,.22); border-radius:24px; background:radial-gradient(ellipse at 50% 60%,#172a3d 0,#0c1929 55%,#07111f 100%); isolation:isolate; }
         .house-art { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; mix-blend-mode:screen; opacity:.98; pointer-events:none; }
         .wiring { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
-        .wire-bed { fill:none; stroke:#d9e8f9; stroke-opacity:.3; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; }
-        .wire-flow { fill:none; stroke-width:6; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:42 58; stroke-dashoffset:0; opacity:0; }
-        .wire-flow.solar { stroke:url(#wire-solar); filter:drop-shadow(0 0 4px rgba(255,177,46,.82)) drop-shadow(0 0 10px rgba(255,151,38,.44)); }
-        .wire-flow.grid { stroke:url(#wire-grid); filter:drop-shadow(0 0 4px rgba(58,174,255,.86)) drop-shadow(0 0 10px rgba(58,148,255,.5)); }
-        .wire-flow.battery { stroke:url(#wire-battery); filter:drop-shadow(0 0 4px rgba(86,231,101,.82)) drop-shadow(0 0 10px rgba(54,218,113,.45)); }
-        .wire-flow.home { stroke:url(#wire-home); filter:drop-shadow(0 0 4px rgba(69,222,213,.84)) drop-shadow(0 0 10px rgba(55,191,231,.48)); }
-        .wire-flow[data-active="true"] { opacity:var(--flow-opacity,.9); animation:electric-field var(--flow-duration,1800ms) linear infinite; }
-        @keyframes electric-field { to { stroke-dashoffset:-100; } }
+        .wire-bed { fill:none; stroke:#d9e8f9; stroke-opacity:.24; stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+        .field-line { fill:none; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; opacity:0; pointer-events:none; }
+        .field-line.solar { stroke:url(#wire-solar); }
+        .field-line.grid { stroke:url(#wire-grid); }
+        .field-line.battery { stroke:url(#wire-battery); }
+        .field-line.home { stroke:url(#wire-home); }
+        .field-glow { stroke-width:7px; filter:blur(2.8px); opacity:var(--field-glow,0); }
+        .field-strand { stroke-width:1.8px; filter:drop-shadow(0 0 3px currentColor); opacity:var(--field-strand,0); }
+        .field-line[data-active="true"] { opacity:var(--field-strand,0); }
+        .field-line.field-glow[data-active="true"] { opacity:var(--field-glow,0); }
         
         
         
@@ -168,11 +186,12 @@ class ThreeDSolarHomeCard extends HTMLElement {
           
           
           .metric { display:none; }
-          .wire-bed { stroke-width:4; }
+          .wire-bed { stroke-width:2.8; }
           .mobile-metrics { display:grid; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .wire-flow[data-active="true"] { animation:none; stroke-dasharray:none; opacity:var(--flow-opacity,.9); }
+          .field-line.field-glow[data-active="true"] { opacity:.16; }
+          .field-line.field-strand[data-active="true"] { opacity:.42; }
           .metric { transition:none; }
         }
       </style>
@@ -239,50 +258,106 @@ class ThreeDSolarHomeCard extends HTMLElement {
   }
 
   _flow(id, watts, scale, reverse = false) {
-    const path = this.shadowRoot.getElementById(`flow-${id}`);
-    if (!path) return;
+    const paths = [...this.shadowRoot.querySelectorAll(`[data-flow="${id}"]`)];
+    if (!paths.length) return;
     const threshold = Math.max(0, Number(this._config.deadband_w) || 0);
     const magnitude = Math.abs(watts || 0);
     const active = watts !== null && magnitude > threshold;
-    path.dataset.active = String(active);
-    path.dataset.reverse = String(reverse);
-    let animation = this._flowAnimations?.get(path);
-    if (!active) {
-      path.style.setProperty("--flow-opacity", "0");
-      animation?.cancel();
-      return;
-    }
-    const level = Math.sqrt(Math.min(1, magnitude / Math.max(1, scale)));
-    const speed = .45 + level * 2.5;
-    path.style.setProperty("--flow-opacity", `${(.6 + level * .38).toFixed(2)}`);
-    path.style.setProperty("--flow-duration", `${(1800 / speed).toFixed(0)}ms`);
-
     const reducedMotion = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
-    if (reducedMotion) {
-      animation?.cancel();
-      path.style.strokeDasharray = "none";
-      path.style.animation = "none";
+    if (!active) {
+      paths.forEach((path) => {
+        path.dataset.active = "false";
+        path.dataset.reverse = String(reverse);
+        path.style.setProperty("--field-glow", "0");
+        path.style.setProperty("--field-strand", "0");
+      });
+      this._flowStates?.delete(id);
       return;
     }
-
-    path.style.strokeDasharray = "42 58";
-    if (typeof path.animate === "function") {
-      path.style.animation = "none";
-      if (!animation) {
-        animation = path.animate(
-          [{ strokeDashoffset: "0" }, { strokeDashoffset: "-100" }],
-          { duration: 1800, easing: "linear", iterations: Infinity },
-        );
-        animation.pause();
-        this._flowAnimations.set(path, animation);
-      }
-      animation.effect?.updateTiming({ direction: path.dataset.reverse === "true" ? "reverse" : "normal" });
-      animation.playbackRate = speed;
-      animation.play();
-    } else {
-      path.style.animation = "electric-field var(--flow-duration,1800ms) linear infinite";
-      path.style.animationDirection = path.dataset.reverse === "true" ? "reverse" : "normal";
+    const level = Math.min(1, magnitude / Math.max(1, scale));
+    const state = this._flowStates.get(id) || {
+      anchor: this.shadowRoot.querySelector(`[data-anchor="${id}"]`),
+      paths,
+      offset: 0,
+    };
+    state.paths = paths;
+    state.level = level;
+    state.speed = 12 + Math.pow(level, .68) * 85;
+    state.direction = reverse ? -1 : 1;
+    state.reducedMotion = reducedMotion;
+    for (const path of paths) {
+      path.dataset.active = "true";
+      path.dataset.reverse = String(reverse);
+      path.style.setProperty("--field-glow", `${(.12 + level * .48).toFixed(2)}`);
+      path.style.setProperty("--field-strand", `${(.34 + level * .58).toFixed(2)}`);
     }
+    if (reducedMotion) {
+      state.offset = 0;
+      this._drawField(state);
+      this._flowStates.delete(id);
+      return;
+    }
+    this._flowStates.set(id, state);
+    this._drawField(state);
+    this._scheduleFlowFrame();
+  }
+
+  _drawField(state) {
+    const anchor = state.anchor;
+    if (!anchor?.getTotalLength || !anchor?.getPointAtLength) return;
+    const length = anchor.getTotalLength();
+    if (!Number.isFinite(length) || length <= 0) return;
+    const count = Math.max(24, Math.ceil(length / 4));
+    const samples = [];
+    for (let index = 0; index <= count; index += 1) {
+      const distance = length * index / count;
+      const point = anchor.getPointAtLength(distance);
+      if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) return;
+      samples.push({ distance, x: point.x, y: point.y });
+    }
+    const wavelength = 72;
+    const strandOffsets = { a: 0, b: Math.PI * .82 };
+    for (const strand of ["a", "b"]) {
+      const amplitude = (1.1 + state.level * 2.6) * (strand === "b" ? .78 : 1);
+      const phase = state.offset * Math.PI * 2 / wavelength - strandOffsets[strand];
+      const coordinates = samples.map((point, index) => {
+        const previous = samples[Math.max(0, index - 1)];
+        const next = samples[Math.min(count, index + 1)];
+        const tangentX = next.x - previous.x;
+        const tangentY = next.y - previous.y;
+        const magnitude = Math.hypot(tangentX, tangentY) || 1;
+        const normalX = -tangentY / magnitude;
+        const normalY = tangentX / magnitude;
+        const envelope = Math.max(0, Math.min(1, point.distance / 14, (length - point.distance) / 14));
+        const displacement = amplitude * Math.sin(point.distance * Math.PI * 2 / wavelength - phase) * envelope;
+        return `${(point.x + normalX * displacement).toFixed(1)},${(point.y + normalY * displacement).toFixed(1)}`;
+      });
+      const d = `M${coordinates.join(" L")}`;
+      state.paths.filter((path) => path.dataset.strand === strand).forEach((path) => path.setAttribute("d", d));
+    }
+  }
+
+  _scheduleFlowFrame() {
+    if (this._flowFrame !== null || !this._flowStates?.size || typeof window.requestAnimationFrame !== "function") return;
+    this._flowFrame = window.requestAnimationFrame((timestamp) => {
+      this._flowFrame = null;
+      this._animateFlows(timestamp);
+    });
+  }
+
+  _animateFlows(timestamp) {
+    if (!this._flowStates?.size) {
+      this._flowLastTime = null;
+      return;
+    }
+    const now = Number.isFinite(timestamp) ? timestamp : Date.now();
+    const elapsed = this._flowLastTime === null ? 0 : Math.max(0, Math.min(.08, (now - this._flowLastTime) / 1000));
+    this._flowLastTime = now;
+    for (const state of this._flowStates.values()) {
+      state.offset += state.direction * state.speed * elapsed;
+      this._drawField(state);
+    }
+    this._scheduleFlowFrame();
   }
 
   _update() {
