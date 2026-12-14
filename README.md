@@ -9,15 +9,15 @@
 ## Highlights
 
 - Four selectable power channels with separate colors and carefully routed cables.
-- Subtle, static cable highlights respond to measured watts through opacity only. No glowing effects, moving lines, or dots.
+- Smooth, glowing current pulses travel along the cables; measured watts set their speed and brightness, with no moving dots.
 - Grid direction and battery charge/discharge direction follow signed sensors, with polarity choices for different integrations.
 - Optional split import/export and split battery charge/discharge sensors.
 - Power sensors in kW are converted to W automatically.
 - Weather can be shown as a small condition and temperature label.
 - Tapping a reading opens that sensor's Home Assistant details and history.
 - Responsive Home Assistant layout: compact glass readouts on desktop and a two-by-two reading grid on narrow screens.
-- Configurable deadband suppresses near-zero sensor noise. Cable highlights remain steady with no moving effects.
-- Scale settings only adjust the cable highlight strength; they never limit inverter output.
+- Configurable deadband suppresses near-zero sensor noise and stops the corresponding flow animation.
+- Scale settings tune the visual flow speed and brightness only; they never limit inverter output.
 
 <!-- ha-marketplace:exclude-start -->
 ## Install
@@ -98,11 +98,11 @@ For an iPhone/iPad or Android **home-screen widget**, add Home Assistant Compani
 - [Set up iOS Home Assistant widgets](https://companion.home-assistant.io/docs/integrations/ios-widgets/)
 - [Set up Android Home Assistant widgets](https://companion.home-assistant.io/docs/integrations/android-widgets/)
 
-The companion app controls operating-system widget refresh. Android can use notification-based updates where enabled; iOS decides refresh timing. Open the Home Assistant app to see live sensor readings and fixed power highlights.
+The companion app controls operating-system widget refresh. Android can use notification-based updates where enabled; iOS decides refresh timing. Open the Home Assistant app to see live sensor readings and animated power flow.
 
 ## Flow rendering
 
-The visual approach follows the configurable sensor mapping and measured power flow used by [Fronius Flow Card](https://github.com/tsrz/fronius-flow-card). 3D Solar Home uses its own house scene and fixed, carefully routed cable paths. Measured power adjusts only the subtle highlight opacity; the routes never move, pulse, or glow. Signed grid and battery sensors determine the status text and direction labels.
+The visual approach follows the configurable sensor mapping and measured power flow used by [Fronius Flow Card](https://github.com/tsrz/fronius-flow-card). 3D Solar Home uses its own house scene and fixed cable paths. A broad, rounded light wave travels along each active path; there are no particle dots. Its speed and brightness follow the selected sensor's measured watts relative to that channel's visual scale. Grid import/export and battery charge/discharge reverse the animation direction. These animations illustrate sensor readings and do not control inverter behavior. Reduced-motion settings replace animation with a steady active highlight.
 
 ## Development
 
