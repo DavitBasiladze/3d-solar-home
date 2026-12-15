@@ -3,7 +3,7 @@
  * The card is frontend-only and does not change or depend on Epever Solar.
  */
 
-const SOLAR_HOME_VERSION = "0.2.9";
+const SOLAR_HOME_VERSION = "0.3.0";
 const SOLAR_HOME_DEFAULTS = {
   entities: {},
   grid_polarity: "positive_import",
@@ -101,7 +101,7 @@ class ThreeDSolarHomeCard extends HTMLElement {
             <linearGradient id="wire-solar" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff2a8"/><stop offset=".5" stop-color="#ffbd43"/><stop offset="1" stop-color="#ff8d27"/></linearGradient>
             <linearGradient id="wire-grid" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#89e3ff"/><stop offset=".5" stop-color="#29aaff"/><stop offset="1" stop-color="#658cff"/></linearGradient>
             <linearGradient id="wire-battery" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#b8ff83"/><stop offset=".5" stop-color="#51ef84"/><stop offset="1" stop-color="#00bc85"/></linearGradient>
-            <linearGradient id="wire-home" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#a9fff2"/><stop offset=".5" stop-color="#50e8dc"/><stop offset="1" stop-color="#73caff"/></linearGradient>
+            <linearGradient id="wire-home" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#e2d6ff"/><stop offset=".5" stop-color="#b69cff"/><stop offset="1" stop-color="#8f7bff"/></linearGradient>
           </defs>
 
           <!-- Continuous field strands ripple along each measured energy route. -->
@@ -132,11 +132,12 @@ class ThreeDSolarHomeCard extends HTMLElement {
       <style>
         :host { display:block; color:#f0f6ff; font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
         ha-card { overflow:hidden; padding:0; border:0; box-shadow:none; background:transparent; }
+        ha-card { container-type:inline-size; }
         .scene { position:relative; width:100%; max-width:920px; margin-inline:auto; aspect-ratio:16/10; overflow:hidden; border:1px solid rgba(111,151,190,.22); border-radius:24px; background:radial-gradient(ellipse at 50% 60%,#172a3d 0,#0c1929 55%,#07111f 100%); isolation:isolate; }
-        .house-art { position:absolute; left:11%; top:14%; width:78%; height:68%; object-fit:contain; mix-blend-mode:screen; opacity:.98; pointer-events:none; }
-        .wiring { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+        .house-art { transform:translateY(1%) scale(.84); position:absolute; left:11%; top:14%; width:78%; height:68%; object-fit:contain; mix-blend-mode:screen; opacity:.98; pointer-events:none; }
+        .wiring { transform:scale(.84); position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
         .wire-bed { fill:none; stroke:#b7d2eb; stroke-opacity:.16; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; transition:stroke-opacity .2s ease; }
-        .wire-bed.solar { --route-color:#ffbd43; stroke:var(--route-color); } .wire-bed.grid { --route-color:#39adff; stroke:var(--route-color); } .wire-bed.battery { --route-color:#42e687; stroke:var(--route-color); } .wire-bed.home { --route-color:#4bdbd4; stroke:var(--route-color); }
+        .wire-bed.solar { --route-color:#ffbd43; stroke:var(--route-color); } .wire-bed.grid { --route-color:#39adff; stroke:var(--route-color); } .wire-bed.battery { --route-color:#42e687; stroke:var(--route-color); } .wire-bed.home { --route-color:#b69cff; stroke:var(--route-color); }
         .wire-bed[data-active="true"] { stroke-opacity:.38; filter:drop-shadow(0 0 2.5px var(--route-color)); }
         .field-line { fill:none; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; opacity:0; pointer-events:none; }
         .field-line.solar { stroke:url(#wire-solar); }
@@ -158,26 +159,26 @@ class ThreeDSolarHomeCard extends HTMLElement {
         .weather[hidden] { display:none; }
         .weather-icon { color:#d6e8fa; font-size:1.15em; }
         .weather-condition { color:#a9bbcf; font-size:.72em; font-weight:500; }
-        .metric { --metric:#ffd166; position:absolute; z-index:4; display:flex; align-items:center; gap:clamp(7px,1.1vw,12px); width:clamp(210px,32%,300px); min-height:0; padding:0; border:0; border-radius:16px; color:inherit; background:transparent; box-shadow:none; cursor:pointer; text-align:left; transform:translate(-50%,-50%); transition:transform .2s ease,filter .2s ease; }
+        .metric { --metric:#ffd166; position:absolute; z-index:4; display:flex; align-items:center; gap:1.4cqw; width:32%; min-height:0; padding:0; border:0; border-radius:16px; color:inherit; background:transparent; box-shadow:none; cursor:pointer; text-align:left; transform:translate(-50%,-50%); transition:transform .2s ease,filter .2s ease; }
         .metric:hover { filter:brightness(1.15); transform:translate(-50%,-52%); }
         .metric:focus-visible { outline:2px solid #d5e7ff; outline-offset:3px; }
-        .solar-metric { --metric:#ffb12e; left:25%; top:18%; }
-        .home-metric { --metric:#43d4ef; left:75%; top:18%; flex-direction:row-reverse; text-align:right; }
-        .grid-metric { --metric:#3aaeff; left:25%; top:82%; }
-        .battery-metric { --metric:#56e765; left:75%; top:82%; flex-direction:row-reverse; text-align:right; }
-        .gauge-badge { position:relative; display:grid; flex:0 0 30%; max-width:92px; aspect-ratio:1; place-items:center; filter:drop-shadow(0 2px 7px color-mix(in srgb,var(--metric) 18%,transparent)); }
+        .solar-metric { --metric:#ffb12e; left:19%; top:16%; }
+        .home-metric { --metric:#b69cff; left:81%; top:16%; flex-direction:row-reverse; text-align:right; }
+        .grid-metric { --metric:#3aaeff; left:19%; top:84%; }
+        .battery-metric { --metric:#56e765; left:81%; top:84%; flex-direction:row-reverse; text-align:right; }
+        .gauge-badge { position:relative; display:grid; flex:0 0 30%; max-width:88px; aspect-ratio:1; place-items:center; filter:drop-shadow(0 2px 7px color-mix(in srgb,var(--metric) 18%,transparent)); }
         .gauge-ring { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
         .gauge-track { fill:none; stroke:rgba(159,190,220,.24); stroke-width:1.2; }
         .gauge-segment { fill:rgba(145,177,206,.13); transition:fill .24s ease,filter .24s ease,opacity .24s ease; }
         .gauge-segment[data-lit="true"] { fill:var(--metric); filter:drop-shadow(0 0 3px var(--metric)); }
         .gauge-inner { fill:rgba(7,18,32,.76); stroke:color-mix(in srgb,var(--metric) 40%,#21364b); stroke-width:1.1; }
         .gauge-icon { width:39%; height:39%; color:var(--metric); filter:drop-shadow(0 0 5px color-mix(in srgb,var(--metric) 35%,transparent)); }
-        .metric-center { position:relative; display:flex; flex:1 1 auto; min-width:0; min-height:70px; flex-direction:column; justify-content:center; align-items:flex-start; gap:4px; }
+        .metric-center { position:relative; display:flex; flex:1 1 auto; min-width:0; min-height:0; flex-direction:column; justify-content:center; align-items:flex-start; gap:4px; }
         .home-metric .metric-center, .battery-metric .metric-center { align-items:flex-end; }
-        .metric-value { max-width:100%; color:#f4f8ff; font-size:clamp(18px,2.15vw,27px); font-variant-numeric:tabular-nums; font-weight:760; line-height:1.02; letter-spacing:-.04em; white-space:nowrap; text-shadow:0 2px 12px rgba(0,0,0,.24); }
-        .metric-label { color:#c4d1e1; font-size:clamp(11px,1.15vw,15px); font-weight:650; letter-spacing:.12em; text-transform:uppercase; }
-        .metric-sub { max-width:100%; color:var(--metric); font-size:clamp(10px,1vw,13px); font-weight:620; line-height:1.24; white-space:normal; overflow-wrap:anywhere; text-align:inherit; }
-        .battery-metric .metric-sub { font-size:clamp(9px,.78vw,11px); white-space:nowrap; }
+        .metric-value { max-width:100%; color:#f4f8ff; font-size:clamp(16px,3.4cqw,30px); font-variant-numeric:tabular-nums; font-weight:760; line-height:1.02; letter-spacing:-.04em; white-space:nowrap; text-shadow:0 2px 12px rgba(0,0,0,.24); }
+        .metric-label { color:#c4d1e1; font-size:clamp(9px,1.55cqw,14px); font-weight:650; letter-spacing:.12em; text-transform:uppercase; }
+        .metric-sub { max-width:100%; color:var(--metric); font-size:clamp(9px,1.45cqw,13px); font-weight:620; line-height:1.24; white-space:normal; overflow-wrap:anywhere; text-align:inherit; }
+        .battery-metric .metric-sub { font-size:clamp(9px,1.35cqw,12px); white-space:nowrap; }
         .mobile-metrics { display:none; }
         .metric-tile { --metric:#ffd166; position:relative; min-width:0; padding:12px 13px 11px; text-align:left; border:1px solid color-mix(in srgb,var(--metric) 35%,#24394d); border-radius:15px; color:#edf5ff; background:linear-gradient(145deg,rgba(20,39,57,.98),rgba(9,22,37,.98)); cursor:pointer; }
         .metric-tile:focus-visible { outline:2px solid #d5e7ff; outline-offset:2px; }
@@ -185,7 +186,7 @@ class ThreeDSolarHomeCard extends HTMLElement {
         .metric-tile .tile-value { display:block; margin-top:5px; font-size:clamp(18px,5vw,25px); font-weight:740; letter-spacing:-.04em; }
         .metric-tile .tile-sub { display:block; min-height:13px; margin-top:3px; color:var(--metric); font-size:11px; font-weight:600; }
         .mobile-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px; }
-        .tile-solar { --metric:#ffb12e; } .tile-home { --metric:#45ded5; } .tile-grid { --metric:#3aaeff; } .tile-battery { --metric:#56e765; }
+        .tile-solar { --metric:#ffb12e; } .tile-home { --metric:#b69cff; } .tile-grid { --metric:#3aaeff; } .tile-battery { --metric:#56e765; }
         .editor { display:block; padding:4px 0; }
         .editor-note { margin:12px 0 4px; color:var(--secondary-text-color,#9aaabd); font-size:13px; line-height:1.5; }
         @media (max-width:560px) {
@@ -422,7 +423,6 @@ class ThreeDSolarHomeCard extends HTMLElement {
         : null;
     const gridAvailable = gridRaw !== null || gridExportSeparate !== null;
     const gridReverse = gridExport > gridImport;
-    const batteryReverse = batteryDischarge > batteryCharge;
 
     const solarMax = Number(this._config.solar_max_w) || SOLAR_HOME_DEFAULTS.solar_max_w;
     const homeMax = Number(this._config.home_max_w) || SOLAR_HOME_DEFAULTS.home_max_w;
@@ -435,16 +435,16 @@ class ThreeDSolarHomeCard extends HTMLElement {
     this._setText('[data-sub="solar"]', solar === null ? "No sensor selected" : "Production");
     this._setText('[data-sub="home"]', home === null ? "No sensor selected" : "Consumption");
     this._setText('[data-sub="grid"]', !gridAvailable ? "No sensor selected" : gridExport > deadband ? "Exporting" : gridImport > deadband ? "Importing" : "Idle");
-    this._setText('[data-label="grid"]', gridExport > 0 ? "Grid export" : "Grid import");
+    this._setText('[data-label="grid"]', gridExport > deadband ? "Grid export" : "Grid import");
 
     const batteryDetails = batteryFlow ? [batteryFlow] : [];
-    if (soc !== null) batteryDetails.push(`${this._format(soc)}%`);
+    if (soc !== null && hasBatteryWatts) batteryDetails.push(this._power(batteryWatts));
     if (voltage !== null) batteryDetails.push(`${this._format(voltage, 1)} V`);
     const batterySub = hasBatteryWatts || soc !== null || voltage !== null || rawFlowIsKnown
       ? batteryDetails.join(" · ") || "Status unavailable"
       : "No sensor selected";
     this._setText('[data-sub="battery"]', batterySub);
-    if (soc !== null && !hasBatteryWatts) this._setText('[data-value="battery"]', `${this._format(soc)}%`);
+    if (soc !== null) this._setText('[data-value="battery"]', `${this._format(soc)}%`);
     else if (!hasBatteryWatts && voltage !== null) this._setText('[data-value="battery"]', `${this._format(voltage, 1)} V`);
 
     this._setGauge("solar", solar === null ? null : Math.max(0, solar), solarMax);
@@ -455,7 +455,7 @@ class ThreeDSolarHomeCard extends HTMLElement {
     this._flow("solar", solar === null ? null : Math.max(0, solar), solarMax);
     this._flow("home", home, homeMax);
     this._flow("grid", gridAvailable ? Math.max(gridImport, gridExport) : null, gridMax, gridReverse);
-    this._flow("battery", batteryWatts, homeMax, batteryReverse);
+    this._flow("battery", batteryWatts, homeMax, batteryCharge > batteryDischarge);
     this._updateWeather();
   }
 
